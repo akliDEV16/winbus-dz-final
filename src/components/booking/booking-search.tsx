@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownUp, ArrowRight, BellRing, Bus, CalendarDays, Clock, Heart, MapPin, Search, Star, Ticket, Users } from "lucide-react";
+import { ArrowDownUp, ArrowRight, BellRing, Bus, CalendarDays, Clock, Heart, ListOrdered, MapPin, Search, Star, Ticket, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -64,6 +64,7 @@ export function BookingSearch({
 }) {
   const to_ = useTranslations("ops");
   const [waiting, setWaiting] = useState<string[]>([]);
+  const [openStops, setOpenStops] = useState<string | null>(null);
   const t = useTranslations("booking");
   const te = useTranslations("errors");
   const locale = useLocale();
@@ -295,6 +296,26 @@ export function BookingSearch({
                       <MapPin className="size-3" aria-hidden />
                       {t("via", { cities: o.via.join(" · ") })}
                     </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setOpenStops(openStops === key ? null : key)}
+                    aria-expanded={openStops === key}
+                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                  >
+                    <ListOrdered className="size-3.5" aria-hidden />
+                    {openStops === key ? t("hideStops") : t("showStops", { count: o.stops.length })}
+                  </button>
+                  {openStops === key && (
+                    <motion.ol initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="relative ms-1.5 mt-2 space-y-2 border-s-2 border-primary/30 ps-4">
+                      {o.stops.map((st, si) => (
+                        <li key={st.name + si} className="relative flex items-center justify-between gap-3 text-xs">
+                          <span className={cn("absolute -start-[23px] top-1 size-3 rounded-full border-2 border-primary bg-surface", (si === 0 || si === o.stops.length - 1) && "bg-primary")} aria-hidden />
+                          <span className={cn((si === 0 || si === o.stops.length - 1) && "font-bold")}>{st.name}</span>
+                          <span className="tabular-nums text-muted">{format.dateTime(st.at, { hour: "2-digit", minute: "2-digit" })}</span>
+                        </li>
+                      ))}
+                    </motion.ol>
                   )}
                   <p className={cn("flex items-center gap-1", full && "font-semibold text-danger")}>
                     <Users className="size-3" aria-hidden />

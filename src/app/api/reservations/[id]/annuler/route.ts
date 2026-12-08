@@ -1,7 +1,7 @@
 import { fail, ok } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { cancelReservation, reservationDetails } from "@/lib/booking";
-import { onSeatFreed } from "@/lib/operations";
+import { notifyDriversOfBooking, onSeatFreed } from "@/lib/operations";
 
 export async function POST(_request: Request, ctx: RouteContext<"/api/reservations/[id]/annuler">) {
   const user = await requireUser();
@@ -13,6 +13,9 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/reservatio
   if (result === "too_late") return fail(409, "too_late");
   // La place libérée est proposée tout de suite aux voyageurs en liste d'attente
   const d = await reservationDetails({ reservationId: id });
-  if (d) await onSeatFreed(d.routeId, d.direction, d.departAt);
+  if (d) {
+    await onSeatFreed(d.routeId, d.direction, d.departAt);
+    await notifyDriversOfBooking(d, "cancelled");
+  }
   return ok({ done: true });
 }

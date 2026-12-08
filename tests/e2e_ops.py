@@ -56,6 +56,7 @@ drv=S(); drv.post(B+"/api/auth/connexion",json={"email":"chauffeur@winbus.dz","p
 g=drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7333,"lng":3.9667,"speedKmh":60}); check("8 GPS chauffeur à Draâ Ben Khedda", g.ok, g.text); time.sleep(1.5)
 check("8b voyageur prévenu de l'arrivée à l'arrêt", notif(A,"arrival")==1)
 drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7334,"lng":3.9668,"speedKmh":5}); time.sleep(1.5); check("8c pas de doublon", notif(A,"arrival")==1)
+check("8h « votre car est en route » envoyé au lancement du GPS (une seule fois)", notif(A,"en_route")==1, notif(A,"en_route"))
 drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7754,"lng":3.0589,"speedKmh":5}); time.sleep(1.5); check("8d arrivée à destination (Alger)", notif(A,"arrival")==2)
 t=db.execute("select title from notifications n join users u on u.id=n.user_id where u.email=? and kind='arrival' order by n.id",(A,)).fetchall(); check("8e textes (arrêt + heure)", "Draâ Ben Khedda" in t[0][0] and "Alger" in t[1][0] and ":" in t[0][0], t)
 b=db.execute("select body from notifications n join users u on u.id=n.user_id where u.email=? and kind='arrival' order by n.id",(A,)).fetchall()
@@ -78,4 +79,20 @@ r1=ask(pa,"Combien ça coûte de Tizi Ouzou à Alger demain ?"); check("13 assis
 r2=ask(pa,"Donne-moi mes réservations"); check("13b assistant : mes réservations", "réservation" in r2 and "Tizi Ouzou" in r2, r2)
 r3=ask(S(),"mes billets"); check("13c assistant : réservations protégées (non connecté)", "Connectez-vous" in r3, r3)
 r4=ask(pa,"Combien pour aller à Béjaïa ?"); check("13d assistant : une seule ville = départ Tizi Ouzou", "Béjaïa" in r4 and "DA" in r4, r4)
+# 14. Le chauffeur est prévenu d'une réservation puis d'une annulation sur sa ligne
+alg=[c for c in geo["communes"] if c["name"]=="Alger-Centre"][0]["id"]
+oa=requests.get(B+"/api/trajets",params={"from":Cm["Tizi Ouzou"],"to":alg,"date":tom,"seats":1}).json()["offers"]
+check("14 les offres listent tous les arrêts avec l'heure", oa[0]["stops"][0]["name"]=="Tizi Ouzou" and oa[0]["stops"][-1]["name"]=="Alger-Centre" and len(oa[0]["stops"])==2+len(oa[0]["via"]) and oa[0]["stops"][-1]["at"]==oa[0]["arriveAt"], oa[0]["stops"])
+nb=notif("chauffeur@winbus.dz","driver_booking")
+rz=pc.post(B+"/api/reservations",json={"routeId":oa[0]["routeId"],"direction":oa[0]["direction"],"departAt":oa[0]["departAt"],"seats":2}).json(); time.sleep(1.5)
+check("14b chauffeur prévenu de la nouvelle réservation", notif("chauffeur@winbus.dz","driver_booking")==nb+1)
+pc.post(B+f"/api/reservations/{rz['reservationId']}/annuler"); time.sleep(0.5)
+check("14c chauffeur prévenu de l'annulation", notif("chauffeur@winbus.dz","driver_cancel")>=1)
+# 15. Page « Objets perdus » de l'espace voyageur
+lp=re.sub(r"<!-- -->","",pb.get(B+"/espace/objets-perdus").text)
+check("15 page Objets perdus : déclaration et suivi visibles", "Objets perdus" in lp and "Sac à dos noir" in lp and "Retrouvé" in lp)
+# 16. Noter l'application depuis son compte
+d0=pb.get(B+"/espace").text; check("16 tableau de bord : « Notez WinBus DZ »", "Notez WinBus DZ" in d0)
+pb.post(B+"/api/avis",json={"rating":5,"comment":"Très pratique pour réserver mes trajets."})
+d1=pb.get(B+"/espace").text; check("16b après l'avis : remerciement affiché", "Votre avis a bien été enregistré" in d1)
 print(f"\n{sum(R)}/{len(R)} tests OK")

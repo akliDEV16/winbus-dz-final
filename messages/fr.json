@@ -72,7 +72,8 @@
     "scanner": "Scanner",
     "history": "Historique",
     "driverHome": "Ma ligne",
-    "about": "À propos"
+    "about": "À propos",
+    "lost": "Objets perdus"
   },
   "status": {
     "on_time": "À l'heure",
@@ -226,7 +227,10 @@
     "noTrip": "Aucun voyage prévu pour le moment.",
     "homeStop": "Mon arrêt habituel",
     "setHomeStop": "Choisir mon arrêt habituel",
-    "nextAtHome": "Prochains passages à {stop}"
+    "nextAtHome": "Prochains passages à {stop}",
+    "rateTitle": "Notez WinBus DZ",
+    "rateText": "Votre avis nous aide à améliorer l'application. Il sera publié après vérification.",
+    "rateDone": "Merci ! Votre avis a bien été enregistré."
   },
   "assistant": {
     "title": "Assistant IA",
@@ -548,7 +552,13 @@
     "arrivedFinalTitle": "🏁 Arrivée à {stop} · {time}",
     "arrivedFinalBody": "Votre car est arrivé à destination, {stop}, à {time} après {minutes} min de route ({delay}). Bon séjour et merci d'avoir voyagé avec WinBus DZ !",
     "onTime": "à l'heure",
-    "lateBy": "{minutes} min de retard"
+    "lateBy": "{minutes} min de retard",
+    "driverBookingTitle": "Nouvelle réservation ({seats} place(s))",
+    "driverBookingBody": "{name} a réservé {seats} place(s) sur {from} → {to}, le {date} à {time}.",
+    "driverCancelTitle": "Réservation annulée",
+    "driverCancelBody": "{name} a annulé {seats} place(s) sur {from} → {to}, le {date} à {time}.",
+    "enRouteTitle": "🚌 Votre car est en route",
+    "enRouteBody": "Le chauffeur a démarré le trajet {from} → {to} (départ {time}). Arrivée prévue vers {arrival}. Suivez votre car en direct depuis votre billet."
   },
   "admin": {
     "title": "Administration",
@@ -749,7 +759,9 @@
     "assignRoute": "Affecter une ligne",
     "currentRoute": "Ligne affectée : {code}",
     "noRoute": "Aucune ligne affectée",
-    "chooseRoute": "Ligne à affecter"
+    "chooseRoute": "Ligne à affecter",
+    "pendingBanner": "{count, plural, one {# compte chauffeur attend} other {# comptes chauffeurs attendent}} votre validation",
+    "pendingAction": "Accepter et affecter une ligne"
   },
   "landing": {
     "badge": "Hackathon WEBLINE · La technologie au service de la société",
@@ -1143,7 +1155,9 @@
     "accountTitle": "Un compte gratuit est nécessaire pour réserver",
     "accountText": "Vous pouvez consulter les trajets, les horaires et les prix librement. Pour réserver, créez votre compte : un code de confirmation vous est envoyé par e-mail, sans attente.",
     "accountSignup": "Créer mon compte",
-    "accountLogin": "J'ai déjà un compte"
+    "accountLogin": "J'ai déjà un compte",
+    "showStops": "Voir les {count} arrêts et horaires",
+    "hideStops": "Masquer les arrêts"
   },
   "tickets": {
     "title": "Mes réservations",
@@ -1208,7 +1222,13 @@
       "found": "Retrouvé",
       "returned": "Remis",
       "not_found": "Non retrouvé"
-    }
+    },
+    "lostPage": "Objets perdus",
+    "lostPageText": "Vous avez oublié quelque chose dans un car ? Déclarez-le ici : l'exploitant et le chauffeur de la ligne sont prévenus, et vous recevez la réponse par notification et par e-mail.",
+    "lostTrip": "Le voyage concerné",
+    "lostWhat": "L'objet perdu",
+    "lostNone": "Aucune déclaration pour le moment.",
+    "lostNoTrip": "Vous n'avez pas encore de voyage. Après une réservation, vous pourrez déclarer ici un objet oublié dans le car."
   },
   "adminOps": {
     "title": "Exploitation",

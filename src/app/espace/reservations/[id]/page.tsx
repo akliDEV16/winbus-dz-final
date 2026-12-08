@@ -53,7 +53,7 @@ export default async function TicketPage({ params }: PageProps<"/espace/reservat
         reviewed={reviewed}
       />
       {timeline.length > 1 && <TripTimeline stops={timeline} />}
-      {d.status === "confirmed" && d.departAt < now + 2 * 3600_000 && <LostItem reservationId={d.reservationId} items={lost} />}
+      {d.status === "confirmed" && <LostItem reservationId={d.reservationId} items={lost} />}
     </div>
   );
 }

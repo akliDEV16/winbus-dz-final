@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { adminPath } from "@/lib/session";
 import { count, eq, gte } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AlertTriangle, Bus, Clock, Route, ShieldCheck, Siren, SteeringWheel, Ticket, TicketCheck, Users, Wallet } from "lucide-react";
@@ -64,6 +66,13 @@ export default async function AdminDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} icon={<AlertTriangle className="size-5" />} />
+      {(pending?.n ?? 0) > 0 && (
+        <Link href={`${adminPath()}/utilisateurs`} className="mb-5 flex items-center gap-3 rounded-2xl border-2 border-warning/50 bg-warning/10 p-4 font-semibold text-warning transition hover:bg-warning/15">
+          <SteeringWheel className="size-6 shrink-0" aria-hidden />
+          <span className="flex-1">{t("pendingBanner", { count: pending?.n ?? 0 })}</span>
+          <span className="text-sm underline">{t("pendingAction")}</span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {stats.map((s) => (
           <Card key={s.label} className="p-4">

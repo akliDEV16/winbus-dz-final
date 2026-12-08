@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { notifyDriversOfBooking } from "@/lib/operations";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { fail, ok, readJson } from "@/lib/api";
@@ -32,6 +34,8 @@ export async function POST(request: Request) {
   const d = await reservationDetails({ reservationId: result.reservationId });
   if (d) {
     const db = await getDb();
+    // Le chauffeur de la ligne est prévenu de la nouvelle réservation (après la réponse)
+    after(() => notifyDriversOfBooking(d, "booked"));
     await notifyUsers(db, [user], "booking", (t) => ({ title: t("booking.notifTitle", { code: d.code }), body: t("booking.notifBody", { from: d.from.commune, to: d.to.commune }) }), { link: `/espace/reservations/${d.reservationId}` });
   }
   return ok({ reservationId: result.reservationId, code: result.code });

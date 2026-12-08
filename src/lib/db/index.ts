@@ -210,7 +210,9 @@ const globalForDb = globalThis as unknown as { winbusDb?: Promise<Db>; winbusCli
 async function init(): Promise<Db> {
   const client =
     globalForDb.winbusClient ??
-    createClient({ url: databaseUrl(), authToken: process.env.DATABASE_AUTH_TOKEN });
+    // timeout : avec une base locale (fichier SQLite), une écriture attend jusqu'à 5 s qu'une autre
+    // se termine au lieu d'échouer (« database is locked »). Sans effet sur Turso (base distante).
+    createClient({ url: databaseUrl(), authToken: process.env.DATABASE_AUTH_TOKEN, timeout: 5000 });
   globalForDb.winbusClient = client;
   await client.batch(DDL, "write");
   // Migrations douces pour une base créée par une version précédente

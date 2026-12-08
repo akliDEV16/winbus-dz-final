@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { AlertTriangle, ArrowRight, Bus, Map, Mic, Siren, Ticket, TicketCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bus, Map, Mic, Siren, Star, Ticket, TicketCheck } from "lucide-react";
 import { Card, Empty, LineBadge, buttonClasses } from "@/components/ui";
 import { HomeArrivals } from "@/components/space/home-arrivals";
+import { ReviewForm } from "@/components/review-form";
+import { getDb } from "@/lib/db";
+import { reviews } from "@/lib/db/schema";
+import { and, eq, ne } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { liveSnapshot, recentReports } from "@/lib/data";
 import { userReservations } from "@/lib/booking";
@@ -34,6 +38,9 @@ export default async function DashboardPage() {
   const home = snap.network.stops.find((s) => s.id === user.homeStopId);
   const homeLines = home ? snap.network.lines.filter((l) => l.stopIds.includes(home.id)).map((l) => l.id) : [];
   const alerts = reports.filter((r) => homeLines.includes(r.lineId)).slice(0, 5);
+  // Note de l'application : un avis par compte (un avis refusé peut être refait)
+  const db = await getDb();
+  const myReview = await db.query.reviews.findFirst({ where: and(eq(reviews.userId, user.id), ne(reviews.status, "rejected")) });
   const homeArrivals = home ? arrivalsAtStop(snap.network, home.id, snap.delays, snap.buses, snap.now, 2) : [];
   const trips = await userReservations(user.id);
   const next = trips.filter((r) => r.status === "confirmed" && r.ticketStatus === "valid" && r.departAt > now - 3600_000).sort((a, b) => a.departAt - b.departAt)[0];
@@ -130,6 +137,24 @@ export default async function DashboardPage() {
           )}
         </Card>
       </div>
+
+      {/* Noter l'application depuis son compte */}
+      <Card>
+        <h2 className="mb-1 flex items-center gap-2 font-semibold">
+          <Star className="size-5 fill-amber-400 text-amber-400" aria-hidden />
+          {t("rateTitle")}
+        </h2>
+        {myReview ? (
+          <p className="text-sm text-success">
+            {t("rateDone")} {"★".repeat(myReview.rating)}
+          </p>
+        ) : (
+          <>
+            <p className="mb-4 text-sm text-muted">{t("rateText")}</p>
+            <ReviewForm />
+          </>
+        )}
+      </Card>
     </div>
   );
 }

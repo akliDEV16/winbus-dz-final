@@ -2,7 +2,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { alias } from "drizzle-orm/sqlite-core";
 import { and, avg, count, desc, eq } from "drizzle-orm";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowRight,
   ChevronDown,
@@ -17,16 +17,16 @@ import { Hero } from "@/components/home/hero";
 import { Section } from "@/components/home/section";
 import { Steps } from "@/components/home/steps";
 import { AiCards } from "@/components/home/ai-cards";
-import { NetworkStatus } from "@/components/home/network-status";
 import { Reveal } from "@/components/motion/reveal";
-import { buttonClasses } from "@/components/ui";
+import { LineBadge, buttonClasses } from "@/components/ui";
 import { getSessionUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { communes, reviews, routeReviews, routes, users, wilayas } from "@/lib/db/schema";
 import { ReviewForm } from "@/components/review-form";
 import { liveSnapshot, recentReports } from "@/lib/data";
+import { stopName } from "@/lib/network";
 import { appUrl } from "@/lib/mail";
-import { formatMinutes, minutesOfDay, startOfDay } from "@/lib/time";
+import { startOfDay } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +35,7 @@ type Item = { title: string; text: string };
 export default async function HomePage() {
   const t = await getTranslations("landing");
   const tr = await getTranslations("reportTypes");
+  const locale = await getLocale();
   const ts = await getTranslations("status");
   const user = await getSessionUser();
   const snap = await liveSnapshot();
@@ -75,15 +76,22 @@ export default async function HomePage() {
   const sampleQr = await QRCode.toDataURL("WB1.T-DEMO2026.winbus-dz-demo-ticket", { margin: 1, width: 220, color: { dark: "#0b1b3a", light: "#ffffff" } });
   const qr = await QRCode.toDataURL(appUrl(), { margin: 1, width: 320, color: { dark: "#0b1b3a", light: "#ffffff" } });
 
-  // État de chaque ligne urbaine (une pastille par ligne)
-  const status = snap.network.lines.map((l) => {
-    const st = snap.states[l.id];
-    if (st?.disruption) return { code: l.code, color: l.color, text: tr(st.disruption), tone: "bad" as const };
-    if (st && st.delay.minutes > 0)
-      return { code: l.code, color: l.color, text: st.delay.source === "reported" ? ts("delayReported", { minutes: st.delay.minutes }) : ts("delayPredicted", { minutes: st.delay.minutes }), tone: "warn" as const };
-    if (st?.crowded) return { code: l.code, color: l.color, text: ts("crowded"), tone: "warn" as const };
-    return { code: l.code, color: l.color, text: ts("normal"), tone: "ok" as const };
-  });
+  // Fil en direct : état des lignes + derniers signalements
+  const ticker = [
+    ...snap.network.lines.map((l) => {
+      const st = snap.states[l.id];
+      if (st?.disruption) return { color: l.color, code: l.code, text: tr(st.disruption) };
+      if (st && st.delay.minutes > 0) return { color: l.color, code: l.code, text: st.delay.source === "reported" ? ts("delayReported", { minutes: st.delay.minutes }) : ts("delayPredicted", { minutes: st.delay.minutes }) };
+      if (st?.crowded) return { color: l.color, code: l.code, text: ts("crowded") };
+      return { color: l.color, code: l.code, text: ts("normal") };
+    }),
+    ...reports.slice(0, 6).map((r) => {
+      const l = snap.network.lines.find((x) => x.id === r.lineId);
+      const st = snap.network.stops.find((x) => x.id === r.stopId);
+      return { color: l?.color ?? "#1d4ed8", code: l?.code ?? "?", text: `${tr(r.type)}${r.delayMinutes ? ` +${r.delayMinutes} min` : ""}${st ? ` · ${stopName(st, locale)}` : ""}` };
+    }),
+  ];
+
 
   const steps = t.raw("steps") as (Item & { chip: string })[];
   const ai = t.raw("ai") as (Item & { how: string })[];
@@ -93,8 +101,19 @@ export default async function HomePage() {
     <>
       <Hero network={snap.network} reportsToday={reportsToday} loggedIn={loggedIn} routesCount={routesCount} wilayasCount={wilayasCount} />
 
-      {/* État du réseau urbain en direct */}
-      <NetworkStatus title={t("statusTitle")} updated={t("statusUpdated", { time: formatMinutes(minutesOfDay(snap.now)) })} items={status} />
+      {/* Fil en direct (défilant) */}
+      <div className="border-y border-border bg-surface/70 py-3" aria-label={t("tickerTitle")}>
+        <div className="flex overflow-hidden" dir="ltr">
+          <div className="flex shrink-0 animate-marquee gap-8 pe-8">
+            {[...ticker, ...ticker].map((item, i) => (
+              <span key={i} className="flex shrink-0 items-center gap-2 text-sm" aria-hidden={i >= ticker.length}>
+                <LineBadge code={item.code} color={item.color} className="h-6 min-w-6 text-xs" />
+                <span className="font-medium">{item.text}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* Comment ça marche : 3 étapes animées */}
       <div className="relative overflow-hidden bg-gradient-to-b from-transparent via-primary/5 to-transparent">

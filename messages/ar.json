@@ -72,7 +72,8 @@
     "scanner": "الماسح",
     "history": "السجل",
     "driverHome": "خطي",
-    "about": "حول"
+    "about": "حول",
+    "lost": "الأغراض المفقودة"
   },
   "status": {
     "on_time": "في الوقت",
@@ -226,7 +227,10 @@
     "noTrip": "لا توجد رحلة مبرمجة حاليًا.",
     "homeStop": "محطتي المعتادة",
     "setHomeStop": "اختيار محطتي المعتادة",
-    "nextAtHome": "الحافلات القادمة إلى {stop}"
+    "nextAtHome": "الحافلات القادمة إلى {stop}",
+    "rateTitle": "قيّم WinBus DZ",
+    "rateText": "رأيك يساعدنا على تحسين التطبيق. يُنشر بعد التحقق.",
+    "rateDone": "شكرًا! تم تسجيل تقييمك."
   },
   "assistant": {
     "title": "المساعد الذكي",
@@ -548,7 +552,13 @@
     "arrivedFinalTitle": "🏁 الوصول إلى {stop} · {time}",
     "arrivedFinalBody": "وصلت حافلتك إلى وجهتها، {stop}، على الساعة {time} بعد {minutes} دقيقة من السير ({delay}). شكرًا لسفرك مع WinBus DZ!",
     "onTime": "في الوقت",
-    "lateBy": "تأخر {minutes} دقيقة"
+    "lateBy": "تأخر {minutes} دقيقة",
+    "driverBookingTitle": "حجز جديد ({seats} مقعد)",
+    "driverBookingBody": "حجز {name} {seats} مقعد في رحلة {from} ← {to}، يوم {date} على الساعة {time}.",
+    "driverCancelTitle": "تم إلغاء حجز",
+    "driverCancelBody": "ألغى {name} {seats} مقعد في رحلة {from} ← {to}، يوم {date} على الساعة {time}.",
+    "enRouteTitle": "🚌 حافلتك في الطريق",
+    "enRouteBody": "بدأ السائق رحلة {from} ← {to} (الانطلاق {time}). الوصول المتوقع حوالي {arrival}. تابع حافلتك مباشرة من تذكرتك."
   },
   "admin": {
     "title": "الإدارة",
@@ -749,7 +759,9 @@
     "assignRoute": "تخصيص خط",
     "currentRoute": "الخط المخصص: {code}",
     "noRoute": "لا يوجد خط مخصص",
-    "chooseRoute": "الخط المراد تخصيصه"
+    "chooseRoute": "الخط المراد تخصيصه",
+    "pendingBanner": "حسابات سائقين في انتظار موافقتك: {count}",
+    "pendingAction": "الموافقة وتخصيص خط"
   },
   "landing": {
     "badge": "هاكاثون WEBLINE · التكنولوجيا في خدمة المجتمع",
@@ -1143,7 +1155,9 @@
     "accountTitle": "يلزم حساب مجاني للحجز",
     "accountText": "يمكنك تصفح الرحلات والمواعيد والأسعار بحرية. للحجز، أنشئ حسابك: يصلك رمز تأكيد عبر البريد، بدون انتظار.",
     "accountSignup": "إنشاء حسابي",
-    "accountLogin": "لدي حساب"
+    "accountLogin": "لدي حساب",
+    "showStops": "عرض {count} محطات ومواعيدها",
+    "hideStops": "إخفاء المحطات"
   },
   "tickets": {
     "title": "حجوزاتي",
@@ -1208,7 +1222,13 @@
       "found": "تم العثور عليه",
       "returned": "تم التسليم",
       "not_found": "لم يُعثر عليه"
-    }
+    },
+    "lostPage": "الأغراض المفقودة",
+    "lostPageText": "نسيت شيئًا في الحافلة؟ صرّح به هنا: يتم إعلام المتعامل وسائق الخط، وتصلك الإجابة عبر إشعار وبريد إلكتروني.",
+    "lostTrip": "الرحلة المعنية",
+    "lostWhat": "الغرض المفقود",
+    "lostNone": "لا توجد تصريحات حاليًا.",
+    "lostNoTrip": "ليست لديك رحلات بعد. بعد الحجز، يمكنك التصريح هنا بغرض نُسي في الحافلة."
   },
   "adminOps": {
     "title": "الاستغلال",

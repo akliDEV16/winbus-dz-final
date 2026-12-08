@@ -2,9 +2,10 @@ import "server-only";
 import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "./db";
 import { communes, driverAssignments, lostItems, reservations, routes, sentAlerts, trips, users, waitlist } from "./db/schema";
-import { reservationDetails, toRouteView } from "./booking";
+import { reservationDetails, toRouteView, type ReservationDetails } from "./booking";
 import { notifyAdmins, notifyUsers, onceOnly } from "./notify";
 import { DAY, DZ_OFFSET, HOUR, MINUTE, formatMinutes, minutesOfDay } from "./time";
+import { PLACES, distanceKm, planStops } from "./places";
 
 /** Départ de nuit : à partir de 19 h ou avant 6 h (heure algérienne) */
 export function isNight(departAt: number) {
@@ -185,43 +186,6 @@ export async function updateLostItem(id: number, status: "found" | "returned" | 
 /*  Arrivée du car à chaque arrêt (à partir du GPS du chauffeur)       */
 /* ------------------------------------------------------------------ */
 
-/** Coordonnées (centres-villes) des villes desservies par les trajets */
-const PLACES: Record<string, [number, number]> = {
-  "Tizi Ouzou": [36.7169, 4.0497],
-  Azazga: [36.7447, 4.3717],
-  "Aïn El Hammam": [36.5683, 4.3094],
-  Boghni: [36.5422, 3.9533],
-  "Bordj Bou Arréridj": [36.0731, 4.7611],
-  Bouira: [36.38, 3.9014],
-  Boumerdès: [36.7664, 3.4772],
-  Béjaïa: [36.7509, 5.0567],
-  Chlef: [36.165, 1.3317],
-  Constantine: [36.365, 6.6147],
-  "Draâ Ben Khedda": [36.7333, 3.9667],
-  "Draâ El Mizan": [36.5333, 3.8333],
-  Fréha: [36.7528, 4.3156],
-  Irdjen: [36.6667, 4.15],
-  "Larbaâ Nath Irathen": [36.6333, 4.2],
-  Makouda: [36.7917, 4.0667],
-  Mechtras: [36.55, 4.0167],
-  Oran: [35.6971, -0.6308],
-  Ouaguenoun: [36.775, 4.1667],
-  Sétif: [36.1911, 5.4137],
-  Tigzirt: [36.8936, 4.1225],
-  "Tizi Gheniff": [36.59, 3.77],
-  "Tizi Rached": [36.6717, 4.1919],
-  Alger: [36.7754, 3.0589],
-  "Alger-Centre": [36.7754, 3.0589],
-};
-
-function distanceKm(a: [number, number], b: [number, number]) {
-  const r = Math.PI / 180;
-  const dLat = (b[0] - a[0]) * r;
-  const dLng = (b[1] - a[1]) * r;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
-}
-
 /** Arrêts d'un trajet dans le sens du voyage, avec l'heure prévue à chacun (au prorata des distances) */
 async function stopsPlan(route: typeof routes.$inferSelect, direction: number, departAt: number) {
   const db = await getDb();
@@ -230,21 +194,7 @@ async function stopsPlan(route: typeof routes.$inferSelect, direction: number, d
     db.query.communes.findFirst({ where: eq(communes.id, route.destCommuneId) }),
   ]);
   const names = [o?.name ?? "", ...toRouteView(route).via, d?.name ?? ""];
-  const ordered = direction === 0 ? names : [...names].reverse();
-  const cumul = [0];
-  for (let i = 1; i < ordered.length; i++) {
-    const p = PLACES[ordered[i - 1]];
-    const q = PLACES[ordered[i]];
-    cumul.push(cumul[i - 1] + (p && q ? distanceKm(p, q) : 0));
-  }
-  const total = cumul.at(-1) || 1;
-  const duration = route.durationMin * MINUTE;
-  return ordered.map((name, i) => ({
-    name,
-    coords: PLACES[name] ?? null,
-    // sans coordonnées connues, on répartit l'heure selon la position dans la liste
-    expectedAt: departAt + Math.round(duration * (cumul.at(-1) ? cumul[i] / total : i / Math.max(1, ordered.length - 1))),
-  }));
+  return planStops(direction === 0 ? names : [...names].reverse(), departAt, route.durationMin).map((p) => ({ name: p.name, coords: PLACES[p.name] ?? null, expectedAt: p.at }));
 }
 
 /** Appelé à chaque position GPS du chauffeur : à chaque arrêt, les voyageurs reçoivent heure, retard, prochain arrêt et arrivée prévue */
@@ -321,6 +271,68 @@ export async function tripTimeline(routeId: number, direction: number, departAt:
         .where(inArray(sentAlerts.key, plan.map((p) => `arrival:${trip.id}:${p.name}`)))
     : [];
   return plan.map((p) => ({ name: p.name, expectedAt: p.expectedAt, passedAt: passed.find((x) => x.key === `arrival:${trip!.id}:${p.name}`)?.at ?? null }));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Chauffeur prévenu des réservations, voyageurs prévenus du départ   */
+/* ------------------------------------------------------------------ */
+
+const dayMonth = (ts: number) => {
+  const [, m, d] = new Date(ts + DZ_OFFSET).toISOString().slice(0, 10).split("-");
+  return `${d}/${m}`;
+};
+
+/** Nouvelle réservation ou annulation : le chauffeur affecté à la ligne est prévenu */
+export async function notifyDriversOfBooking(d: ReservationDetails, kind: "booked" | "cancelled") {
+  const db = await getDb();
+  const drivers = await db
+    .select({ u: users })
+    .from(driverAssignments)
+    .innerJoin(users, eq(users.id, driverAssignments.driverId))
+    .where(and(eq(driverAssignments.routeId, d.routeId), eq(driverAssignments.active, true), eq(users.status, "active")));
+  if (!drivers.length) return;
+  const params = { name: d.passenger.split(" ")[0], from: d.from.commune, to: d.to.commune, date: dayMonth(d.departAt), time: hhmm(d.departAt), seats: d.seats };
+  await notifyUsers(
+    db,
+    drivers.map((x) => x.u),
+    kind === "booked" ? "driver_booking" : "driver_cancel",
+    (t) =>
+      kind === "booked"
+        ? { title: t("notif.driverBookingTitle", { seats: d.seats }), body: t("notif.driverBookingBody", params) }
+        : { title: t("notif.driverCancelTitle"), body: t("notif.driverCancelBody", params) },
+    { link: "/espace/chauffeur" },
+  );
+}
+
+/** Le chauffeur lance son GPS : les voyageurs du départ en cours ou imminent apprennent que leur car est en route */
+export async function notifyCarOnTheWay(routeId: number) {
+  const db = await getDb();
+  const route = await db.query.routes.findFirst({ where: eq(routes.id, routeId) });
+  if (!route) return;
+  const now = Date.now();
+  const soon = await db
+    .select()
+    .from(trips)
+    .where(and(eq(trips.routeId, routeId), gt(trips.departAt, now - HOUR), sql`${trips.departAt} <= ${now + 30 * MINUTE}`));
+  for (const trip of soon) {
+    const passengers = await db
+      .select({ u: users })
+      .from(reservations)
+      .innerJoin(users, eq(users.id, reservations.userId))
+      .where(and(eq(reservations.tripId, trip.id), eq(reservations.status, "confirmed")));
+    if (!passengers.length) continue;
+    if (!(await onceOnly(db, `enroute:${trip.id}`))) continue;
+    const plan = await stopsPlan(route, trip.direction, trip.departAt);
+    const from = plan[0]?.name ?? "";
+    const to = plan.at(-1)?.name ?? "";
+    await notifyUsers(
+      db,
+      passengers.map((p) => p.u),
+      "en_route",
+      (t) => ({ title: t("notif.enRouteTitle"), body: t("notif.enRouteBody", { from, to, time: hhmm(trip.departAt), arrival: hhmm(plan.at(-1)?.expectedAt ?? trip.departAt) }) }),
+      { link: "/espace/reservations", email: true },
+    );
+  }
 }
 
 /* ------------------------------------------------------------------ */

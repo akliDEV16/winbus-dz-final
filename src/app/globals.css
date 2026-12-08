@@ -165,11 +165,14 @@ html[dir="rtl"] body {
   pointer-events: none;
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  box-shadow: var(--shadow);
+/* Dans la couche « components » : les classes utilitaires (fond dégradé, bordure colorée…) passent devant */
+@layer components {
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow);
+  }
 }
 
 .glass {

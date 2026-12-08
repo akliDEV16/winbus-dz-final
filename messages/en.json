@@ -72,7 +72,8 @@
     "scanner": "Scanner",
     "history": "History",
     "driverHome": "My line",
-    "about": "About"
+    "about": "About",
+    "lost": "Lost items"
   },
   "status": {
     "on_time": "On time",
@@ -226,7 +227,10 @@
     "noTrip": "No trip planned for now.",
     "homeStop": "My usual stop",
     "setHomeStop": "Choose my usual stop",
-    "nextAtHome": "Next arrivals at {stop}"
+    "nextAtHome": "Next arrivals at {stop}",
+    "rateTitle": "Rate WinBus DZ",
+    "rateText": "Your opinion helps us improve the app. It will be published after review.",
+    "rateDone": "Thank you! Your review has been saved."
   },
   "assistant": {
     "title": "AI assistant",
@@ -548,7 +552,13 @@
     "arrivedFinalTitle": "🏁 Arrived at {stop} · {time}",
     "arrivedFinalBody": "Your coach reached its destination, {stop}, at {time} after {minutes} min on the road ({delay}). Enjoy your stay and thank you for travelling with WinBus DZ!",
     "onTime": "on time",
-    "lateBy": "{minutes} min late"
+    "lateBy": "{minutes} min late",
+    "driverBookingTitle": "New booking ({seats} seat(s))",
+    "driverBookingBody": "{name} booked {seats} seat(s) on {from} → {to}, on {date} at {time}.",
+    "driverCancelTitle": "Booking cancelled",
+    "driverCancelBody": "{name} cancelled {seats} seat(s) on {from} → {to}, on {date} at {time}.",
+    "enRouteTitle": "🚌 Your coach is on its way",
+    "enRouteBody": "The driver has started the trip {from} → {to} (departure {time}). Expected arrival around {arrival}. Follow your coach live from your ticket."
   },
   "admin": {
     "title": "Administration",
@@ -749,7 +759,9 @@
     "assignRoute": "Assign a line",
     "currentRoute": "Assigned line: {code}",
     "noRoute": "No line assigned",
-    "chooseRoute": "Line to assign"
+    "chooseRoute": "Line to assign",
+    "pendingBanner": "{count, plural, one {# driver account is} other {# driver accounts are}} waiting for your approval",
+    "pendingAction": "Approve and assign a line"
   },
   "landing": {
     "badge": "WEBLINE Hackathon · Technology serving society",
@@ -1143,7 +1155,9 @@
     "accountTitle": "A free account is required to book",
     "accountText": "You can browse trips, schedules and prices freely. To book, create your account: a confirmation code is sent to you by email, with no wait.",
     "accountSignup": "Create my account",
-    "accountLogin": "I already have an account"
+    "accountLogin": "I already have an account",
+    "showStops": "See the {count} stops and times",
+    "hideStops": "Hide stops"
   },
   "tickets": {
     "title": "My bookings",
@@ -1208,7 +1222,13 @@
       "found": "Found",
       "returned": "Returned",
       "not_found": "Not found"
-    }
+    },
+    "lostPage": "Lost items",
+    "lostPageText": "Forgot something on a coach? Report it here: the operator and the line's driver are notified, and you get the answer by notification and email.",
+    "lostTrip": "The trip concerned",
+    "lostWhat": "The lost item",
+    "lostNone": "No report yet.",
+    "lostNoTrip": "You have no trip yet. After a booking, you can report an item left on the coach here."
   },
   "adminOps": {
     "title": "Operations",

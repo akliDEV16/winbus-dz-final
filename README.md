@@ -113,7 +113,7 @@ Contraintes garanties côté serveur :
 `python3 tests/e2e_mail_scan.py` (18 vérifications, serveur lancé avec `SMTP_HOST=127.0.0.1 SMTP_PORT=2525 SMTP_USER=test SMTP_PASS=test DEMO_SHOW_CODE=false`) : e-mails réellement reçus (code d'inscription, code admin, panne, place libérée) et scan dans un vrai navigateur du QR dynamique affiché sur le billet.
 
 
-Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` (48 vérifications) et `python3 tests/e2e_ops.py` (33 vérifications : liste d'attente, car supplémentaire, place libérée, objets perdus, arrivée aux arrêts, favoris). Les 44 premières couvrent : (inscription voyageur sans validation, chauffeur en attente puis accepté, affectation unique, recherche locale et interwilaya, réservation, QR, scan valide, billet déjà utilisé, QR falsifié, mauvaise ligne, billet annulé, 5 scans simultanés → 1 seul validé, restrictions de rôles, administration).
+Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` (48 vérifications) et `python3 tests/e2e_ops.py` (40 vérifications : liste d'attente, car supplémentaire, place libérée, objets perdus, arrivée aux arrêts, favoris). Les 44 premières couvrent : (inscription voyageur sans validation, chauffeur en attente puis accepté, affectation unique, recherche locale et interwilaya, réservation, QR, scan valide, billet déjà utilisé, QR falsifié, mauvaise ligne, billet annulé, 5 scans simultanés → 1 seul validé, restrictions de rôles, administration).
 
 ## 🔑 Comptes de démonstration
 

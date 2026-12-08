@@ -4,6 +4,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb, type Db } from "./db";
 import { communes, dairas, driverAssignments, liveBuses, qrValidations, reservations, routeReviews, routes, tickets, trips, users, wilayas } from "./db/schema";
 import { DAY, DZ_OFFSET, MINUTE, formatMinutes } from "./time";
+import { planStops } from "./places";
 
 /* ------------------------------------------------------------------ */
 /*  Géographie                                                         */
@@ -70,6 +71,8 @@ export type TripOffer = {
   seatsTotal: number;
   rating: number | null;
   reviews: number;
+  /** Tous les arrêts du trajet, dans l'ordre, avec l'heure de passage prévue */
+  stops: { name: string; at: number }[];
 };
 
 /** Places déjà réservées pour un départ donné */
@@ -97,6 +100,7 @@ export async function searchTrips(input: { fromCommuneId: number; toCommuneId: n
     .where(eq(routeReviews.hidden, false))
     .groupBy(routeReviews.routeId);
   const now = Date.now();
+  const names = new Map((await db.select({ id: communes.id, name: communes.name }).from(communes)).map((c) => [c.id, c.name]));
   const offers: TripOffer[] = [];
   for (const r of all) {
     let direction: 0 | 1 | null = null;
@@ -125,6 +129,13 @@ export async function searchTrips(input: { fromCommuneId: number; toCommuneId: n
         seatsTotal: capacity,
         rating: rating ? Math.round(Number(rating.avg) * 10) / 10 : null,
         reviews: rating ? Number(rating.n) : 0,
+        stops: planStops(
+          direction === 0
+            ? [names.get(r.originCommuneId) ?? "", ...r.via, names.get(r.destCommuneId) ?? ""]
+            : [names.get(r.destCommuneId) ?? "", ...[...r.via].reverse(), names.get(r.originCommuneId) ?? ""],
+          departAt,
+          r.durationMin,
+        ),
       });
     }
   }

@@ -1,4 +1,4 @@
-import { Bell, Bus, History, Home, LayoutDashboard, Map, MessageCircle, Mic, QrCode, Route, Siren, SteeringWheel, Ticket, TicketCheck, User } from "lucide-react";
+import { Bell, Bus, History, Home, LayoutDashboard, Map, MessageCircle, Mic, PackageSearch, QrCode, Route, Siren, SteeringWheel, Ticket, TicketCheck, User } from "lucide-react";
 
 /** Pages publiques (barre du haut) */
 export const PUBLIC_LINKS = [
@@ -19,6 +19,7 @@ export const SPACE_LINKS = [
   { href: "/itineraire", key: "route", icon: Route },
   { href: "/lignes", key: "lines", icon: Bus },
   { href: "/espace/signaler", key: "report", icon: Siren },
+  { href: "/espace/objets-perdus", key: "lost", icon: PackageSearch },
   { href: "/espace/assistant", key: "assistant", icon: Mic },
   { href: "/espace/notifications", key: "notifications", icon: Bell },
   { href: "/espace/profil", key: "profile", icon: User },
