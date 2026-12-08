@@ -315,7 +315,7 @@ export const qrValidations = sqliteTable(
     id: integer("id").primaryKey({ autoIncrement: true }),
     ticketId: integer("ticket_id"),
     driverId: integer("driver_id").notNull(),
-    result: text("result", { enum: ["validated", "already_used", "invalid", "wrong_line", "cancelled", "expired"] }).notNull(),
+    result: text("result", { enum: ["validated", "already_used", "invalid", "wrong_line", "cancelled", "expired", "qr_expired"] }).notNull(),
     createdAt: integer("created_at").notNull(),
   },
   (t) => [index("qr_driver_idx").on(t.driverId, t.createdAt)],

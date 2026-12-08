@@ -9,7 +9,7 @@ import { Alert, Button, Card, Field, Input } from "@/components/ui";
 import { api, cn } from "@/lib/utils";
 
 type Details = { passenger: string; seats: number; code: string; ticketCode: string; departAt: number; from: { commune: string }; to: { commune: string }; routeCode: string; usedAt: number | null };
-type Outcome = { result: "valid" | "validated" | "already_used" | "invalid" | "wrong_line" | "cancelled" | "expired"; details: Details | null };
+type Outcome = { result: "valid" | "validated" | "already_used" | "invalid" | "wrong_line" | "cancelled" | "expired" | "qr_expired"; details: Details | null; manual?: boolean };
 
 type Detector = { detect: (source: CanvasImageSource) => Promise<{ rawValue: string }[]> };
 
@@ -152,7 +152,7 @@ export function TicketScanner() {
           >
             <div className="flex-1">
               <Field label={t("manual")} htmlFor="manual">
-                <Input id="manual" dir="ltr" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="WB1.T-…" autoComplete="off" />
+                <Input id="manual" dir="ltr" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="T-XXXXXXXXXX" autoComplete="off" />
               </Field>
             </div>
             <Button type="submit" variant="outline" disabled={!manual.trim()} loading={loading}>
@@ -204,6 +204,11 @@ export function TicketScanner() {
                   </div>
                 )}
               </dl>
+            )}
+            {outcome.manual && (outcome.result === "valid" || outcome.result === "validated") && (
+              <p className="rounded-xl border-2 border-warning bg-warning/10 p-3 text-center text-sm font-bold text-warning" role="alert">
+                🪪 {t("identityCheck", { name: outcome.details?.passenger ?? "" })}
+              </p>
             )}
             {outcome.result === "valid" && (
               <Button size="lg" variant="success" className="w-full" onClick={validate} loading={loading}>

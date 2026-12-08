@@ -190,6 +190,7 @@ export function AssistantChat() {
           <Send className="size-4 rtl:-scale-x-100" />
         </Button>
       </form>
+      <p className="px-3 pb-3 text-center text-[11px] text-muted">🔒 {t("privacy")}</p>
     </Card>
   );
 }

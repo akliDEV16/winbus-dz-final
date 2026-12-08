@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import QRCode from "qrcode";
 import { getTranslations } from "next-intl/server";
 import { and, desc, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
-import { CANCEL_DEADLINE, reservationDetails, ticketPayload } from "@/lib/booking";
+import { CANCEL_DEADLINE, reservationDetails, ticketKey } from "@/lib/booking";
+import { DynamicQr } from "@/components/booking/dynamic-qr";
 import { TicketCard } from "@/components/booking/ticket-card";
 import { TicketActions } from "@/components/booking/ticket-actions";
 import { getDb } from "@/lib/db";
@@ -31,7 +31,8 @@ export default async function TicketPage({ params }: PageProps<"/espace/reservat
   if (!d || d.userId !== user.id) notFound();
   const now = nowMs();
   const valid = d.status === "confirmed" && d.ticketStatus === "valid";
-  const qr = await QRCode.toDataURL(ticketPayload(d.ticketCode), { margin: 1, width: 360, errorCorrectionLevel: "M" });
+  // QR dynamique : la clé du billet n'est donnée qu'à son propriétaire (page protégée ci-dessus)
+  const qr = <DynamicQr code={d.ticketCode} secret={valid ? ticketKey(d.ticketCode) : ""} serverNow={now} active={valid} />;
   const db = await getDb();
   const reviewed = Boolean(await db.query.routeReviews.findFirst({ where: eq(routeReviews.reservationId, d.reservationId) }));
   const lost = await db

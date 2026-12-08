@@ -21,10 +21,12 @@ export async function Footer() {
         <div>
           <p className="mb-3 text-sm font-semibold">{t("product")}</p>
           <ul className="space-y-2 text-sm text-muted">
+            <li><Link className="hover:text-primary" href="/voyages">{nav("book")}</Link></li>
             <li><Link className="hover:text-primary" href="/carte">{nav("map")}</Link></li>
             <li><Link className="hover:text-primary" href="/itineraire">{nav("route")}</Link></li>
             <li><Link className="hover:text-primary" href="/lignes">{nav("lines")}</Link></li>
             <li><Link className="hover:text-primary" href="/avis">{nav("reviews")}</Link></li>
+            <li><Link className="hover:text-primary" href="/a-propos">{nav("about")}</Link></li>
             <li><Link className="hover:text-primary" href="/confidentialite">{nav("privacy")}</Link></li>
           </ul>
         </div>

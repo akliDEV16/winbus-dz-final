@@ -56,19 +56,31 @@ r3=p.post(B+"/api/reservations",json={"routeId":o["routeId"],"direction":o["dire
 mine=p.get(B+"/api/reservations").json()["reservations"]; check("6d historique réservations", res["code"] in str(mine))
 # 7. QR
 page=p.get(B+f"/espace/reservations/{res['reservationId']}").text
-check("7 page billet avec QR", "data:image/png;base64" in page and res["code"] in page)
+check("7 page billet avec QR dynamique", "QR dynamique" in page and res["code"] in page)
 code=db.execute("select t.code from tickets t where t.reservation_id=?",(res["reservationId"],)).fetchone()[0]
 sys.path.insert(0,"."); import hmac,hashlib,base64
-import subprocess
-def qr_of(html):
-    for img in re.findall(r'data:image/png;base64,[A-Za-z0-9+/=]+',html):
-        out=subprocess.run(["node","tests/decode.cjs"],input=img,capture_output=True,text=True).stdout
-        if out.startswith("WB1."): return out
-payload=qr_of(page)
-check("7b payload signé présent", payload and payload.startswith(f"WB1.{code}."), payload)
+import hmac,hashlib,base64
+SECRET=b"winbus-dev-secret-a-changer"   # clé par défaut du serveur de test (SESSION_SECRET non défini)
+def b64u(b): return base64.urlsafe_b64encode(b).decode().rstrip("=")
+def wb2(code, at=None):
+    """Même calcul que le téléphone : QR dynamique valable 30 s"""
+    step=int((at if at is not None else time.time()*1000)//30000)
+    k=hmac.new(SECRET,("rot:"+code).encode(),hashlib.sha256).digest()
+    return f"WB2.{code}.{step}."+b64u(hmac.new(k,f"{code}.{step}".encode(),hashlib.sha256).digest())[:22]
+def code_of(rid): return db.execute("select code from tickets where reservation_id=?",(rid,)).fetchone()[0]
+payload=wb2(code_of(res["reservationId"]))
+check("7b QR dynamique calculé", payload.startswith(f"WB2.{code}."), payload)
 other=p.get(B+"/espace/reservations/999999"); 
 # 8. Scan
 d,_=login(f"drv{ts}@test.dz","Test2026!x")
+old=wb2(code, time.time()*1000-5*60*1000)
+check("8-a capture d'écran de 5 min refusée (QR expiré)", d.post(B+"/api/chauffeur/billet/verifier",json={"payload":old}).json().get("result")=="qr_expired")
+wb1="WB1."+code+".AAAAAAAAAAAAAAAAAAAAAA"
+check("8-b ancien QR fixe refusé", d.post(B+"/api/chauffeur/billet/verifier",json={"payload":wb1}).json().get("result")=="qr_expired")
+parts=payload.split("."); tampered=".".join([parts[0],parts[1],str(int(time.time()*1000)//30000+0),parts[3][:-1]+("A" if parts[3][-1]!="A" else "B")])
+check("8-c heure ou signature modifiée = invalide", d.post(B+"/api/chauffeur/billet/verifier",json={"payload":tampered}).json().get("result")=="invalid")
+mv=d.post(B+"/api/chauffeur/billet/verifier",json={"payload":code}).json()
+check("8-d saisie manuelle du code : acceptée avec contrôle d'identité", mv.get("result")=="valid" and mv.get("manual") is True, mv)
 v1=d.post(B+"/api/chauffeur/billet/verifier",json={"payload":payload}).json(); check("8 vérification billet valide", v1.get("result")=="valid", v1)
 v2=d.post(B+"/api/chauffeur/billet/valider",json={"payload":payload}).json(); check("8b validation embarquement", v2.get("result")=="validated", v2)
 st=db.execute("select status from tickets where code=?",(code,)).fetchone()[0]; check("8c statut Utilisé", st=="used", st)
@@ -78,7 +90,7 @@ forged=payload[:-3]+("AAA" if not payload.endswith("AAA") else "BBB")
 v4=d.post(B+"/api/chauffeur/billet/verifier",json={"payload":forged}).json(); check("9b QR falsifié = invalide", v4.get("result")=="invalid", v4)
 # billet d'une autre ligne
 o2=loc["offers"][0]; r=p.post(B+"/api/reservations",json={"routeId":o2["routeId"],"direction":o2["direction"],"departAt":o2["departAt"],"seats":1}).json()
-pg=p.get(B+f"/espace/reservations/{r['reservationId']}").text; pl2=qr_of(pg)
+pl2=wb2(code_of(r['reservationId']))
 v5=d.post(B+"/api/chauffeur/billet/valider",json={"payload":pl2}).json(); check("9c mauvaise ligne refusée", v5.get("result")=="wrong_line", v5)
 # annulation puis scan
 c=p.post(B+f"/api/reservations/{r['reservationId']}/annuler"); check("9d annulation", c.ok, c.text)
@@ -106,7 +118,7 @@ h=requests.get(B+"/").text; check("12c accueil sans capteurs", "ESP32" not in h 
 # 13. Atomicité : 5 scans simultanés du même billet -> 1 seul validé
 from concurrent.futures import ThreadPoolExecutor
 o3=loc["offers"][1]; r=p.post(B+"/api/reservations",json={"routeId":o3["routeId"],"direction":o3["direction"],"departAt":o3["departAt"],"seats":1}).json()
-pl3=qr_of(p.get(B+f"/espace/reservations/{r['reservationId']}").text)
+pl3=wb2(code_of(r['reservationId']))
 with ThreadPoolExecutor(5) as ex: outs=list(ex.map(lambda _: d.post(B+"/api/chauffeur/billet/valider",json={"payload":pl3}).json().get("result"), range(5)))
 check("13 scans simultanés : un seul validé", outs.count("validated")==1 and outs.count("already_used")==4, outs)
 print(f"\n{sum(x[1] for x in R)}/{len(R)} tests OK")

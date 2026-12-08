@@ -145,18 +145,52 @@ function secret() {
   return process.env.SESSION_SECRET || "winbus-dev-secret-a-changer";
 }
 
-/** Contenu du QR code : WB1.<code billet>.<signature HMAC> (impossible à falsifier) */
-export function ticketPayload(code: string) {
-  const sig = createHmac("sha256", secret()).update(`ticket:${code}`).digest("base64url").slice(0, 22);
-  return `WB1.${code}.${sig}`;
+/* ------------------------------------------------------------------ */
+/*  QR dynamique (anti-capture d'écran)                                 */
+/*  Le billet affiche un QR recalculé toutes les 30 s sur le téléphone : */
+/*  WB2.<code billet>.<tranche de 30 s>.<signature HMAC>                */
+/*  Une capture d'écran est figée : elle expire au bout d'une minute.   */
+/* ------------------------------------------------------------------ */
+
+export const QR_STEP_MS = 30_000;
+
+/** Clé propre à chaque billet (dérivée de la clé du serveur), confiée au seul propriétaire du billet */
+export function ticketKey(code: string): string {
+  return createHmac("sha256", secret()).update(`rot:${code}`).digest("base64url");
 }
 
-export function parsePayload(payload: string): string | null {
-  const m = /^WB1\.([A-Z0-9-]{6,30})\.([A-Za-z0-9_-]{22})$/.exec(payload.trim());
-  if (!m) return null;
-  const expected = Buffer.from(ticketPayload(m[1]).split(".")[2]);
-  const given = Buffer.from(m[2]);
-  return expected.length === given.length && timingSafeEqual(expected, given) ? m[1] : null;
+function rotatingSig(code: string, step: number) {
+  return createHmac("sha256", Buffer.from(ticketKey(code), "base64url")).update(`${code}.${step}`).digest("base64url").slice(0, 22);
+}
+
+/** QR valide pour une tranche de 30 s (le téléphone calcule exactement la même chose) */
+export function ticketPayload(code: string, at = Date.now()) {
+  const step = Math.floor(at / QR_STEP_MS);
+  return `WB2.${code}.${step}.${rotatingSig(code, step)}`;
+}
+
+export type ParsedPayload = { code: string; manual: boolean } | { error: "invalid" | "qr_expired" };
+
+/**
+ * Lecture d'un QR scanné :
+ * - QR dynamique signé et récent (≤ 1 min, marge pour l'horloge du téléphone) → accepté ;
+ * - QR dynamique trop ancien (capture d'écran) ou ancien QR fixe → « QR expiré » ;
+ * - code du billet tapé à la main → accepté, mais contrôle d'identité obligatoire.
+ */
+export function parsePayload(payload: string, now = Date.now()): ParsedPayload {
+  const text = payload.trim();
+  const manual = /^T-[A-Z0-9]{10}$/.exec(text.toUpperCase());
+  if (manual) return { code: manual[0], manual: true };
+  if (/^WB1\./.test(text)) return { error: "qr_expired" };
+  const m = /^WB2\.(T-[A-Z0-9]{10})\.(\d{1,12})\.([A-Za-z0-9_-]{22})$/.exec(text);
+  if (!m) return { error: "invalid" };
+  const step = Number(m[2]);
+  const expected = Buffer.from(rotatingSig(m[1], step));
+  const given = Buffer.from(m[3]);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return { error: "invalid" };
+  const current = Math.floor(now / QR_STEP_MS);
+  if (step < current - 2 || step > current + 1) return { error: "qr_expired" };
+  return { code: m[1], manual: false };
 }
 
 export type BookingError = "invalid_trip" | "no_seats" | "too_late";
@@ -290,20 +324,21 @@ export async function assignRoute(driverId: number, routeId: number, adminId: nu
   await db.insert(driverAssignments).values({ driverId, routeId, active: true, assignedAt: Date.now(), assignedBy: adminId });
 }
 
-export type ScanResult = "valid" | "already_used" | "invalid" | "wrong_line" | "cancelled" | "expired";
+export type ScanResult = "valid" | "already_used" | "invalid" | "wrong_line" | "cancelled" | "expired" | "qr_expired";
 
 /** Étape 1 du contrôle : lecture et vérification, sans rien modifier */
-export async function checkTicket(driverId: number, payload: string): Promise<{ result: ScanResult; details: ReservationDetails | null }> {
-  const code = parsePayload(payload);
-  if (!code) return { result: "invalid", details: null };
-  const details = await reservationDetails({ ticketCode: code });
+export async function checkTicket(driverId: number, payload: string): Promise<{ result: ScanResult; details: ReservationDetails | null; manual?: boolean }> {
+  const parsed = parsePayload(payload);
+  if ("error" in parsed) return { result: parsed.error, details: null };
+  const details = await reservationDetails({ ticketCode: parsed.code });
   if (!details) return { result: "invalid", details: null };
+  const manual = parsed.manual;
   const assignment = await activeAssignment(driverId);
   if (details.status === "cancelled" || details.ticketStatus === "cancelled") return { result: "cancelled", details };
   if (!assignment || assignment.route.id !== details.routeId) return { result: "wrong_line", details };
   if (details.ticketStatus === "used") return { result: "already_used", details };
   if (details.departAt < Date.now() - 12 * 60 * MINUTE) return { result: "expired", details };
-  return { result: "valid", details };
+  return { result: "valid", details, manual };
 }
 
 /**
@@ -312,7 +347,7 @@ export async function checkTicket(driverId: number, payload: string): Promise<{ 
  * « valide », que sa réservation est confirmée et que son trajet est celui du chauffeur.
  * Deux validations simultanées du même billet : une seule peut réussir.
  */
-export async function validateTicket(driverId: number, payload: string): Promise<{ result: ScanResult | "validated"; details: ReservationDetails | null }> {
+export async function validateTicket(driverId: number, payload: string): Promise<{ result: ScanResult | "validated"; details: ReservationDetails | null; manual?: boolean }> {
   const db = await getDb();
   const check = await checkTicket(driverId, payload);
   if (check.result !== "valid" || !check.details) {
@@ -333,7 +368,7 @@ export async function validateTicket(driverId: number, payload: string): Promise
     RETURNING id`);
   const result = updated.length ? "validated" : "already_used";
   await db.insert(qrValidations).values({ ticketId: check.details.ticketId, driverId, result, createdAt: now });
-  return { result, details: { ...check.details, ticketStatus: updated.length ? "used" : check.details.ticketStatus, usedAt: updated.length ? now : check.details.usedAt } };
+  return { result, manual: check.manual, details: { ...check.details, ticketStatus: updated.length ? "used" : check.details.ticketStatus, usedAt: updated.length ? now : check.details.usedAt } };
 }
 
 /** Position GPS en direct du car (chauffeur affecté au trajet, en service) */

@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("historyTitle") };
 }
 
-const LABEL = { validated: "validated", already_used: "already_used", invalid: "invalid", wrong_line: "wrong_line", cancelled: "cancelled", expired: "expired" } as const;
+const LABEL = { validated: "validated", already_used: "already_used", invalid: "invalid", wrong_line: "wrong_line", cancelled: "cancelled", expired: "expired", qr_expired: "qr_expired" } as const;
 
 /** Historique des billets contrôlés par ce chauffeur */
 export default async function HistoryPage() {

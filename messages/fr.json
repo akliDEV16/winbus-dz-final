@@ -71,7 +71,8 @@
     "myTrips": "Mes réservations",
     "scanner": "Scanner",
     "history": "Historique",
-    "driverHome": "Ma ligne"
+    "driverHome": "Ma ligne",
+    "about": "À propos"
   },
   "status": {
     "on_time": "À l'heure",
@@ -250,7 +251,8 @@
     "modeBoth": "Écrite + vocale",
     "modeText": "Écrite",
     "modeVoice": "Vocale",
-    "voiceReply": "Réponse vocale (afficher le texte)"
+    "voiceReply": "Réponse vocale (afficher le texte)",
+    "privacy": "Vos réservations s'affichent sans être transmises à l'IA. Ne partagez jamais de mot de passe ni de numéro de carte."
   },
   "driver": {
     "title": "Mode chauffeur",
@@ -299,7 +301,9 @@
     "historyEmpty": "Aucun contrôle pour l'instant.",
     "gpsTitle": "Partager ma position GPS",
     "gpsHint": "Les voyageurs qui ont un billet suivent votre car en direct depuis leur billet.",
-    "keepScreen": "L'écran reste allumé pendant le partage GPS : gardez cette page ouverte."
+    "keepScreen": "L'écran reste allumé pendant le partage GPS : gardez cette page ouverte.",
+    "qr_expired": "QR expiré : capture d'écran refusée. Demandez au voyageur d'ouvrir son billet dans l'application.",
+    "identityCheck": "Saisie manuelle : contrôle d'identité obligatoire ({name})"
   },
   "notifications": {
     "title": "Notifications",
@@ -468,7 +472,7 @@
     "phone": "Téléphone",
     "email": "E-mail",
     "rights": "© 2026 WinBus DZ · Projet du hackathon WEBLINE (CSI – UMMTO)",
-    "madeIn": "Fait avec ❤️ à Tizi Ouzou",
+    "madeIn": "Conçu à Tizi Ouzou, pour toute l'Algérie",
     "privacy": "Vos données ne sont jamais revendues. Mots de passe chiffrés, positions des voyageurs jamais enregistrées."
   },
   "pwa": {
@@ -1044,7 +1048,10 @@
     "tripReviews": "Avis sur les trajets",
     "tripReviewsEmpty": "Les avis des voyageurs sur les trajets apparaîtront ici après leurs premiers voyages.",
     "rateFirst": "Soyez le premier à noter WinBus DZ",
-    "rateCount": "{count} avis vérifiés"
+    "rateCount": "{count} avis vérifiés",
+    "aboutTitle": "À propos de WinBus DZ",
+    "aboutLead": "Le problème, nos innovations, l'offre aux institutions, la conformité à la loi algérienne et l'équipe.",
+    "aboutLink": "Institutions, conformité et équipe : à propos de WinBus DZ"
   },
   "privacy": {
     "title": "Politique de confidentialité",
@@ -1156,7 +1163,9 @@
     "timeline": "Votre trajet, arrêt par arrêt",
     "passedAt": "passé à {time}",
     "expectedAt": "prévu vers {time}",
-    "here": "Le car est ici"
+    "here": "Le car est ici",
+    "qrLive": "QR dynamique sécurisé",
+    "qrLiveHint": "Nouveau code dans {seconds} s · les captures d'écran sont refusées"
   },
   "ops": {
     "waitlist": "Me prévenir si une place se libère",

@@ -2,7 +2,6 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, Bus } from "lucide-react";
 import type { ReservationDetails } from "@/lib/booking";
 import { Badge } from "@/components/ui";
-import { cn } from "@/lib/utils";
 
 export function ticketState(d: Pick<ReservationDetails, "status" | "ticketStatus" | "departAt">): "valid" | "used" | "cancelled" | "expired" {
   if (d.status === "cancelled" || d.ticketStatus === "cancelled") return "cancelled";
@@ -15,7 +14,7 @@ const TONE = { valid: "success", used: "primary", cancelled: "danger", expired: 
 const LABEL = { valid: "statusValid", used: "statusUsed", cancelled: "statusCancelled", expired: "statusExpired" } as const;
 
 /** Billet électronique (QR code + toutes les informations du voyage) */
-export async function TicketCard({ d, qr, now }: { d: ReservationDetails; qr: string | null; now: number }) {
+export async function TicketCard({ d, qr, now }: { d: ReservationDetails; qr: React.ReactNode; now: number }) {
   const t = await getTranslations("tickets");
   const tb = await getTranslations("booking");
   const format = await getFormatter();
@@ -78,9 +77,8 @@ export async function TicketCard({ d, qr, now }: { d: ReservationDetails; qr: st
         </dl>
         {qr && (
           <div className="text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qr} alt="QR" className={cn("mx-auto w-48 rounded-2xl border border-border bg-white p-2", state !== "valid" && "opacity-25 grayscale")} />
-            <p className="mt-2 max-w-48 text-xs text-muted">{t("showQr")}</p>
+            {qr}
+            {state !== "valid" && <p className="mt-2 max-w-48 text-xs text-muted">{t("showQr")}</p>}
           </div>
         )}
       </div>

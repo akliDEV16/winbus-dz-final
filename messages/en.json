@@ -71,7 +71,8 @@
     "myTrips": "My bookings",
     "scanner": "Scanner",
     "history": "History",
-    "driverHome": "My line"
+    "driverHome": "My line",
+    "about": "About"
   },
   "status": {
     "on_time": "On time",
@@ -250,7 +251,8 @@
     "modeBoth": "Text + voice",
     "modeText": "Text",
     "modeVoice": "Voice",
-    "voiceReply": "Voice reply (show the text)"
+    "voiceReply": "Voice reply (show the text)",
+    "privacy": "Your bookings are shown without being sent to the AI. Never share a password or card number."
   },
   "driver": {
     "title": "Driver mode",
@@ -299,7 +301,9 @@
     "historyEmpty": "No checks yet.",
     "gpsTitle": "Share my GPS position",
     "gpsHint": "Passengers with a ticket follow your coach live from their ticket.",
-    "keepScreen": "The screen stays on while GPS is shared: keep this page open."
+    "keepScreen": "The screen stays on while GPS is shared: keep this page open.",
+    "qr_expired": "QR expired: screenshot refused. Ask the passenger to open their ticket in the app.",
+    "identityCheck": "Manual entry: identity check required ({name})"
   },
   "notifications": {
     "title": "Notifications",
@@ -468,7 +472,7 @@
     "phone": "Phone",
     "email": "Email",
     "rights": "© 2026 WinBus DZ · WEBLINE hackathon project (CSI – UMMTO)",
-    "madeIn": "Made with ❤️ in Tizi Ouzou",
+    "madeIn": "Designed in Tizi Ouzou, for all of Algeria",
     "privacy": "Your data is never sold. Encrypted passwords, passengers' locations never stored."
   },
   "pwa": {
@@ -1044,7 +1048,10 @@
     "tripReviews": "Trip reviews",
     "tripReviewsEmpty": "Passengers' trip reviews will appear here after their first trips.",
     "rateFirst": "Be the first to rate WinBus DZ",
-    "rateCount": "{count} verified reviews"
+    "rateCount": "{count} verified reviews",
+    "aboutTitle": "About WinBus DZ",
+    "aboutLead": "The problem, our innovations, the offer for institutions, compliance with Algerian law and the team.",
+    "aboutLink": "Institutions, compliance and team: about WinBus DZ"
   },
   "privacy": {
     "title": "Privacy policy",
@@ -1156,7 +1163,9 @@
     "timeline": "Your trip, stop by stop",
     "passedAt": "passed at {time}",
     "expectedAt": "expected around {time}",
-    "here": "The coach is here"
+    "here": "The coach is here",
+    "qrLive": "Secure dynamic QR",
+    "qrLiveHint": "New code in {seconds} s · screenshots are refused"
   },
   "ops": {
     "waitlist": "Notify me if a seat becomes free",

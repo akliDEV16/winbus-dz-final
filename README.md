@@ -24,7 +24,7 @@
 | **Écran d'arrêt + QR code** | Chaque arrêt a un QR code : passages en direct sans rien installer. |
 | **Assistant IA avec de vrais outils** | Le modèle de langage appelle Dijkstra, les horaires et l'état des lignes : il n'invente rien. |
 | **Rapport intelligent** | Pour la Direction des transports : rapport chiffré, puis résumé rédigé par l'IA dans la langue choisie (FR / EN / AR), lu à voix haute, export PDF (avec graphique) et CSV. |
-| **Réservation + billet QR infalsifiable** | Trajets locaux (21 daïras de Tizi Ouzou) et interwilayas (58 wilayas). Billet électronique avec QR signé HMAC-SHA256 ; le chauffeur le scanne avec la caméra de son téléphone ; validation **atomique côté serveur** : un billet ne passe jamais deux fois, même avec 5 scans simultanés. |
+| **Réservation + billet QR infalsifiable** | Trajets locaux (21 daïras de Tizi Ouzou) et interwilayas (58 wilayas). Billet nominatif avec **QR dynamique** recalculé toutes les 30 s sur le téléphone (HMAC-SHA256, même hors connexion) : une capture d'écran expire et est refusée ; saisie manuelle possible avec contrôle d'identité obligatoire ; le chauffeur le scanne avec la caméra de son téléphone ; validation **atomique côté serveur** : un billet ne passe jamais deux fois, même avec 5 scans simultanés. |
 | **« Où est mon car ? »** | Depuis son billet, le voyageur voit la position GPS en direct du chauffeur affecté à sa ligne. |
 | **Conformité loi 18-07** | Consentement explicite, téléchargement et suppression des données, politique de confidentialité, hébergement souverain prévu (transfert à l'étranger soumis à l'ANPDP). |
 | **Carte souveraine** | OpenStreetMap (pas de Google Maps), fond de carte configurable (`NEXT_PUBLIC_TILE_URL`) pour un serveur hébergé en Algérie. |
@@ -108,7 +108,10 @@ Contraintes garanties côté serveur :
 
 ## ✅ Tests
 
-Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` (44 vérifications) et `python3 tests/e2e_ops.py` (33 vérifications : liste d'attente, car supplémentaire, place libérée, objets perdus, arrivée aux arrêts, favoris). Les 44 premières couvrent : (inscription voyageur sans validation, chauffeur en attente puis accepté, affectation unique, recherche locale et interwilaya, réservation, QR, scan valide, billet déjà utilisé, QR falsifié, mauvaise ligne, billet annulé, 5 scans simultanés → 1 seul validé, restrictions de rôles, administration).
+`python3 tests/e2e_mail_scan.py` (18 vérifications, serveur lancé avec `SMTP_HOST=127.0.0.1 SMTP_PORT=2525 SMTP_USER=test SMTP_PASS=test DEMO_SHOW_CODE=false`) : e-mails réellement reçus (code d'inscription, code admin, panne, place libérée) et scan dans un vrai navigateur du QR dynamique affiché sur le billet.
+
+
+Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` (48 vérifications) et `python3 tests/e2e_ops.py` (33 vérifications : liste d'attente, car supplémentaire, place libérée, objets perdus, arrivée aux arrêts, favoris). Les 44 premières couvrent : (inscription voyageur sans validation, chauffeur en attente puis accepté, affectation unique, recherche locale et interwilaya, réservation, QR, scan valide, billet déjà utilisé, QR falsifié, mauvaise ligne, billet annulé, 5 scans simultanés → 1 seul validé, restrictions de rôles, administration).
 
 ## 🔑 Comptes de démonstration
 

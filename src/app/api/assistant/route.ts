@@ -35,6 +35,9 @@ export async function POST(request: Request) {
   const me = await getSessionUser();
   const userId = me && me.status === "active" ? me.id : null;
   const fallback = () => localAnswerFull(snap, question, locale, userId);
+  // Protection des données dès la conception : les réservations (données personnelles)
+  // sont affichées directement à l'utilisateur et ne sont JAMAIS transmises au modèle d'IA.
+  let privateBlock: string | null = null;
 
   if (!aiConfigured()) return ok({ reply: await fallback(), source: "local" });
 
@@ -51,6 +54,7 @@ Prix, durée, villes traversées, horaires et places d'un trajet entre deux comm
 « Mes réservations », « mes billets », « mes voyages », historique : outil mes_reservations.
 Les arrêts traversés en bus urbain sont donnés par l'outil itineraire. Le tarif des bus urbains n'est pas dans les données : dis-le simplement.
 Pour une question hors transport, réponds en une phrase puis propose ton aide pour le voyage.
+Ne demande jamais d'informations personnelles (mot de passe, numéro de carte, adresse, pièce d'identité).
 Réponses courtes (5 lignes maximum), claires, avec les numéros de ligne. Les bus sont simulés pour la démonstration, sauf ceux marqués GPS.
 Arrêts (identifiant = nom) : ${snap.network.stops.map((s) => `${s.id} = ${s.name.fr} / ${s.name.ar}`).join(" ; ")}.
 Lignes : ${snap.network.lines.map((l) => `${l.id} = ligne ${l.code} (${l.name})`).join(" ; ")}.
@@ -80,7 +84,10 @@ Si on te parle de « l'université » ou « la fac », c'est hasnaoua (ou oued-a
         mes_reservations: tool({
           description: "Réservations et historique de voyages de la personne connectée (billets à venir, voyages effectués, annulations).",
           inputSchema: z.object({}),
-          execute: async () => describeMyReservations(userId, locale),
+          execute: async () => {
+            privateBlock = await describeMyReservations(userId, locale);
+            return "Liste affichée directement à l'utilisateur par l'application (données personnelles non transmises au modèle). Réponds seulement par une courte phrase d'introduction, sans inventer de détails.";
+          },
         }),
         etat_des_lignes: tool({
           description: "Donne l'état actuel de toutes les lignes : retards signalés ou prévus, pannes, bus bondés.",
@@ -93,6 +100,7 @@ Si on te parle de « l'université » ou « la fac », c'est hasnaoua (ou oued-a
       abortSignal: AbortSignal.timeout(20000),
     });
     const reply = result.text.trim();
+    if (privateBlock) return ok({ reply: `${reply}\n\n${privateBlock}`.trim(), source: "ai" });
     return ok({ reply: reply || (await fallback()), source: reply ? "ai" : "local" });
   } catch (error) {
     console.error("Assistant IA indisponible", error);
