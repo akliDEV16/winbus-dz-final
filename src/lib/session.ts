@@ -7,7 +7,8 @@ import { SignJWT, jwtVerify } from "jose";
 export const SESSION_COOKIE = "qatra_session";
 export const SESSION_DAYS = 7;
 
-export type SessionPayload = { uid: number; role: "user" | "admin"; mfa: boolean };
+/** fp = empreinte du compte (id + e-mail + date de création) : un ancien jeton ne peut pas ouvrir un autre compte */
+export type SessionPayload = { uid: number; role: "user" | "admin"; mfa: boolean; fp?: string };
 
 function secret() {
   const value = process.env.SESSION_SECRET || "qatra-dev-secret-a-changer-avant-mise-en-ligne-2026";
@@ -31,6 +32,7 @@ export async function verifySession(token: string | undefined): Promise<SessionP
       uid: payload.uid,
       role: payload.role === "admin" ? "admin" : "user",
       mfa: payload.mfa === true,
+      fp: typeof payload.fp === "string" ? payload.fp : "",
     };
   } catch {
     return null;

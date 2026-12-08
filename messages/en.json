@@ -753,16 +753,16 @@
   },
   "landing": {
     "badge": "WEBLINE Hackathon · Technology serving society",
-    "heroTitle1": "Your bus,",
-    "heroTitle2": "live.",
+    "heroTitle1": "Book, board,",
+    "heroTitle2": "track it live.",
     "heroWords": [
       "on time",
       "late",
-      "crowded",
+      "full",
       "3 minutes away",
       "broken down"
     ],
-    "heroLead": "Has the bus already gone? How long will I wait? Which line should I take? WinBus DZ answers in real time, for all of Tizi Ouzou, in writing or by voice.",
+    "heroLead": "Local trips in Tizi Ouzou and inter-wilaya routes: book your seat, board with a secure QR ticket and get notified at every stop, in case of delay or breakdown.",
     "ctaMap": "See buses live",
     "ctaSignup": "Create my free account",
     "ctaDemo": "Go to my space",
@@ -795,20 +795,23 @@
         "text": "The transport department doesn't know where and when passengers suffer most."
       }
     ],
-    "solutionKicker": "The solution",
-    "solutionTitle": "See, plan, warn",
+    "solutionKicker": "How it works",
+    "solutionTitle": "Find, book, track",
     "steps": [
       {
         "title": "I find my trip",
-        "text": "Wilaya, municipality, destination, date: local and inter-wilaya trips appear automatically."
+        "text": "Choose the wilaya, municipality, destination and date: local and inter-wilaya trips appear automatically, with price and remaining seats.",
+        "chip": "Tizi Ouzou → Algiers · 06:00"
       },
       {
         "title": "I book and board",
-        "text": "E-ticket with a secure QR code, scanned by the driver: impossible to use twice."
+        "text": "Your e-ticket shows a QR code that changes every 30 seconds. The driver scans it: it can't be used twice or copied.",
+        "chip": "Dynamic QR · single use"
       },
       {
-        "title": "I follow and warn",
-        "text": "Live coach, urban bus map, reports and alerts for all passengers."
+        "title": "I track my trip",
+        "text": "Your coach live, an alert at every stop with the expected arrival time, and a notification for delays, breakdowns or freed seats.",
+        "chip": "📍 Boumerdès · arrival 18:20"
       }
     ],
     "gpsKicker": "The innovation",
@@ -824,20 +827,24 @@
     "aiTitle": "Useful AI, not decoration",
     "ai": [
       {
-        "title": "Delay forecasting",
-        "text": "The model learns, line by line and hour by hour, the probability and length of delays from reports."
+        "title": "AI assistant (chatbot)",
+        "text": "Ask in writing or by voice, in French, Arabic or Darija: routes, prices, schedules, your bookings.",
+        "how": "A language model connected to our own tools: it computes the route, looks up prices and seats in our database, then answers in writing or aloud. It never makes up a schedule."
       },
       {
-        "title": "Voice assistant in Darija",
-        "text": "\"Kifach nrouh l'hôpital?\" The assistant calls Dijkstra and live timetables, then answers aloud."
+        "title": "Delay prediction",
+        "text": "On the map and lines, WinBus DZ shows \"expected delay: 8 min\" before the bus even arrives.",
+        "how": "From passenger reports, the model computes for each line and each hour the probability of a delay and its average length. Recent and reliable reports count more."
       },
       {
         "title": "Voice reporting",
-        "text": "Say \"line U is 10 minutes late\": the report is filled in automatically."
+        "text": "Say \"line U is 10 minutes late\": the form fills itself in.",
+        "how": "Your voice is transcribed by the browser, then the AI recognises the line, the type of problem and the duration. You check, then send."
       },
       {
         "title": "Smart report",
-        "text": "For the transport department: AI-written summary, read aloud, exportable as PDF and CSV."
+        "text": "For the transport department: the network's key figures, summarised in French, English or Arabic.",
+        "how": "Figures are computed by our algorithms, then the AI writes a clear summary that can be read aloud and exported as PDF and CSV."
       }
     ],
     "trustKicker": "Trust",
@@ -953,28 +960,32 @@
     "faqTitle": "You may be wondering…",
     "faq": [
       {
-        "q": "Are the buses on the map real?",
-        "a": "Buses marked \"Real GPS\" are sent live by drivers' phones. The others are simulated from demo timetables and clearly labelled as such."
-      },
-      {
-        "q": "Is it free?",
-        "a": "Yes, completely free for passengers, with no advertising."
-      },
-      {
         "q": "Do I need an account?",
-        "a": "Not for the map, routes, lines and stop boards. A verified account is needed to report, follow a line and receive alerts."
+        "a": "Not to browse: live map, routes, lines, schedules and trip prices. To book a ticket, report a problem, get alerts and use the assistant, you need a free account: a confirmation code is sent by email, with no approval wait."
+      },
+      {
+        "q": "How much does it cost?",
+        "a": "The app is free and ad-free. You only pay the trip price, shown before booking. Online payment with CIB / Edahabia is the next step."
+      },
+      {
+        "q": "Can someone else use a screenshot of my ticket?",
+        "a": "No. Your ticket's QR code changes every 30 seconds: a screenshot expires and is refused when scanned. And a ticket can only be validated once."
+      },
+      {
+        "q": "Are the buses on the map real?",
+        "a": "Buses marked \"real GPS\" are tracked live through drivers' phones. The others are simulated from demo timetables and labelled as such."
       },
       {
         "q": "How do you prevent fake reports?",
-        "a": "Approved accounts, trust score, location check, votes from other passengers and moderation by the administrator."
+        "a": "Email-verified accounts, trust score, location check, votes from other passengers and moderation by the administrator."
       },
       {
-        "q": "Is my location stored?",
-        "a": "No. It is only used, at that moment, to find the nearest stop or to verify a report."
+        "q": "Is my location recorded?",
+        "a": "No. It is only used, at that moment, to find the nearest stop or check a report. Only the coach's position is shared, while the driver is on duty."
       },
       {
         "q": "Does it work offline?",
-        "a": "The app installs on your phone and shows the last information viewed even without network."
+        "a": "The app installs on your phone. A ticket that is already open keeps its QR code up to date even without network."
       }
     ],
     "reviewsTitle": "They use WinBus DZ",
@@ -983,8 +994,8 @@
     "teamKicker": "The team",
     "teamTitle": "Team {name}",
     "teamLead": "A team of students from Tizi Ouzou, for the CSI – UMMTO WEBLINE hackathon.",
-    "ctaTitle": "Ready to stop waiting for nothing?",
-    "ctaText": "Scan the QR code to open WinBus DZ on your phone, or create your free account.",
+    "ctaTitle": "Ready to travel stress-free?",
+    "ctaText": "Create your free account in one minute, with a simple code sent by email. Or scan the QR code to open WinBus DZ on your phone.",
     "qrAlt": "QR code to WinBus DZ",
     "b2gKicker": "For institutions",
     "b2gTitle": "A B2G offer for the wilaya and operators",
@@ -1051,7 +1062,16 @@
     "rateCount": "{count} verified reviews",
     "aboutTitle": "About WinBus DZ",
     "aboutLead": "The problem, our innovations, the offer for institutions, compliance with Algerian law and the team.",
-    "aboutLink": "Institutions, compliance and team: about WinBus DZ"
+    "aboutLink": "Institutions, compliance and team: about WinBus DZ",
+    "heroAsk": "Is your coach",
+    "statsRoutes": "routes",
+    "statsWilayas": "wilayas",
+    "bookSignup": "Create my account to book",
+    "bookAccountNote": "Free account · a confirmation code by email · no approval wait",
+    "statusTitle": "Tizi Ouzou city buses live",
+    "statusUpdated": "updated at {time}",
+    "aiLead": "Hover or tap a card to see how it works.",
+    "aiHow": "How does it work?"
   },
   "privacy": {
     "title": "Privacy policy",
@@ -1108,7 +1128,7 @@
     "perSeat": "{price} DA / seat",
     "total": "Total: {price} DA",
     "book": "Book",
-    "loginToBook": "Log in to book",
+    "loginToBook": "Create an account to book",
     "rating": "{value} / 5 · {count, plural, one {# review} other {# reviews}}",
     "noRating": "No reviews yet",
     "duration": "{duration}",
@@ -1119,7 +1139,11 @@
     "notifBody": "Trip {from} → {to}: your e-ticket is ready.",
     "demoNote": "Indicative demo fares and timetables. Trips run in both directions.",
     "onlyPassengers": "Booking is reserved for passenger accounts.",
-    "popular": "Popular trips"
+    "popular": "Popular trips",
+    "accountTitle": "A free account is required to book",
+    "accountText": "You can browse trips, schedules and prices freely. To book, create your account: a confirmation code is sent to you by email, with no wait.",
+    "accountSignup": "Create my account",
+    "accountLogin": "I already have an account"
   },
   "tickets": {
     "title": "My bookings",

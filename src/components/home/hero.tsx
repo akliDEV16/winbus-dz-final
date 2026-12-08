@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Map as MapIcon, Play, Radio } from "lucide-react";
+import { ArrowRight, Map as MapIcon, Play, Radio, Ticket } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +11,7 @@ import type { Network } from "@/lib/network";
 import { buttonClasses } from "@/components/ui";
 import { CountUp } from "./count-up";
 
-export function Hero({ network, reportsToday, loggedIn }: { network: Network; reportsToday: number; loggedIn: boolean }) {
+export function Hero({ network, reportsToday, loggedIn, routesCount, wilayasCount }: { network: Network; reportsToday: number; loggedIn: boolean; routesCount: number; wilayasCount: number }) {
   const t = useTranslations("landing");
   const words = t.raw("heroWords") as string[];
   const locale = useLocale();
@@ -31,8 +31,8 @@ export function Hero({ network, reportsToday, loggedIn }: { network: Network; re
 
   const stats = [
     { value: live.buses.length, label: t("statsBuses") },
-    { value: network.lines.length, label: t("statsLines") },
-    { value: network.stops.length, label: t("statsStops") },
+    { value: routesCount, label: t("statsRoutes") },
+    { value: wilayasCount, label: t("statsWilayas") },
     { value: reportsToday, label: t("statsReports") },
   ];
 
@@ -64,7 +64,7 @@ export function Hero({ network, reportsToday, loggedIn }: { network: Network; re
           <div className="mt-3 h-10 overflow-hidden text-2xl font-bold sm:text-3xl" aria-live="polite">
             <AnimatePresence mode="wait">
               <motion.span key={index} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -40, opacity: 0 }} transition={{ duration: 0.35 }} className="inline-block text-accent">
-                {words[index]}
+                {t("heroAsk")} {words[index]}
                 {question}
               </motion.span>
             </AnimatePresence>
@@ -73,25 +73,19 @@ export function Hero({ network, reportsToday, loggedIn }: { network: Network; re
             {t("heroLead")}
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="mt-7 flex flex-wrap gap-3">
-            <Link href="/carte" className={buttonClasses("primary", "lg")}>
+            <Link href={loggedIn ? "/voyages" : "/inscription"} className={buttonClasses("primary", "lg")}>
+              <Ticket className="size-5" aria-hidden />
+              {loggedIn ? t("bookCta") : t("bookSignup")}
+            </Link>
+            <Link href="/carte" className={buttonClasses("outline", "lg")}>
               <MapIcon className="size-5" aria-hidden />
               {t("ctaMap")}
+              <ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden />
             </Link>
-            {loggedIn ? (
-              <Link href="/espace" className={buttonClasses("outline", "lg")}>
-                {t("ctaDemo")}
-                <ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden />
-              </Link>
-            ) : (
-              <Link href="/inscription" className={buttonClasses("outline", "lg")}>
-                {t("ctaSignup")}
-                <ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden />
-              </Link>
-            )}
-            <a href="#demo" className={buttonClasses("ghost", "lg")}>
+            <Link href="/a-propos#demo" className={buttonClasses("ghost", "lg")}>
               <Play className="size-5" aria-hidden />
               {t("play")}
-            </a>
+            </Link>
           </motion.div>
           <dl className="mt-9 grid max-w-xl grid-cols-4 gap-3">
             {stats.map((s) => (

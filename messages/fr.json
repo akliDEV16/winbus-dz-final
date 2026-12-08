@@ -753,16 +753,16 @@
   },
   "landing": {
     "badge": "Hackathon WEBLINE · La technologie au service de la société",
-    "heroTitle1": "Votre bus,",
-    "heroTitle2": "en direct.",
+    "heroTitle1": "Réservez, embarquez,",
+    "heroTitle2": "suivez en direct.",
     "heroWords": [
       "à l'heure",
       "en retard",
-      "bondé",
+      "complet",
       "à 3 minutes",
       "en panne"
     ],
-    "heroLead": "Le bus est-il déjà passé ? Combien de temps attendre ? Quelle ligne prendre ? WinBus DZ répond en temps réel, pour tout Tizi Ouzou, à l'écrit comme à la voix.",
+    "heroLead": "Trajets locaux à Tizi Ouzou et interwilayas : réservez votre place, montez avec un billet QR sécurisé et soyez prévenu à chaque arrêt, en cas de retard ou de panne.",
     "ctaMap": "Voir les bus en direct",
     "ctaSignup": "Créer mon compte gratuit",
     "ctaDemo": "Aller à mon espace",
@@ -795,20 +795,23 @@
         "text": "La direction des transports ne sait pas où et quand les voyageurs souffrent le plus."
       }
     ],
-    "solutionKicker": "La solution",
-    "solutionTitle": "Voir, planifier, prévenir",
+    "solutionKicker": "Comment ça marche",
+    "solutionTitle": "Trouver, réserver, suivre",
     "steps": [
       {
         "title": "Je trouve mon trajet",
-        "text": "Wilaya, commune, destination, date : les trajets locaux et interwilayas s'affichent automatiquement."
+        "text": "Choisissez la wilaya, la commune, la destination et la date : les trajets locaux et interwilayas s'affichent automatiquement, avec le prix et les places restantes.",
+        "chip": "Tizi Ouzou → Alger · 06:00"
       },
       {
         "title": "Je réserve et j'embarque",
-        "text": "Billet électronique avec QR code sécurisé, scanné par le chauffeur : impossible de l'utiliser deux fois."
+        "text": "Votre billet électronique affiche un QR code qui change toutes les 30 secondes. Le chauffeur le scanne : impossible de l'utiliser deux fois ou d'en faire une copie.",
+        "chip": "QR dynamique · 1 seul passage"
       },
       {
-        "title": "Je suis et je préviens",
-        "text": "Car en direct, carte des bus urbains, signalements et alertes pour tous les voyageurs."
+        "title": "Je suis mon voyage",
+        "text": "Votre car en direct, une alerte à chaque arrêt avec l'heure d'arrivée prévue, et une notification en cas de retard, de panne ou de place libérée.",
+        "chip": "📍 Boumerdès · arrivée 18:20"
       }
     ],
     "gpsKicker": "L'innovation",
@@ -824,20 +827,24 @@
     "aiTitle": "Une IA utile, pas décorative",
     "ai": [
       {
-        "title": "Prévision des retards",
-        "text": "Le modèle apprend, ligne par ligne et heure par heure, la probabilité et la durée des retards à partir des signalements."
+        "title": "Assistant IA (chatbot)",
+        "text": "Posez votre question à l'écrit ou à la voix, en français, en arabe ou en darija : itinéraire, prix, horaires, vos réservations.",
+        "how": "Un modèle de langage relié à nos propres outils : il calcule l'itinéraire, cherche les prix et les places dans notre base, puis répond à l'écrit ou à voix haute. Il n'invente aucun horaire."
       },
       {
-        "title": "Assistant vocal en darija",
-        "text": "« Kifach nrouh l'hôpital ? » L'assistant appelle Dijkstra et les horaires en direct, puis répond à voix haute."
+        "title": "Prévision des retards",
+        "text": "Sur la carte et les lignes, WinBus DZ annonce « retard prévu de 8 min » avant même l'arrivée du bus.",
+        "how": "À partir des signalements des voyageurs, le modèle calcule pour chaque ligne et chaque heure la probabilité d'un retard et sa durée moyenne. Les signalements récents et fiables comptent davantage."
       },
       {
         "title": "Signalement à la voix",
-        "text": "Dites « la ligne U est en retard de 10 minutes » : le signalement est rempli automatiquement."
+        "text": "Dites « la ligne U a 10 minutes de retard » : le formulaire se remplit tout seul.",
+        "how": "Votre voix est transcrite par le navigateur, puis l'IA reconnaît la ligne, le type de problème et la durée. Vous vérifiez, puis vous envoyez."
       },
       {
         "title": "Rapport intelligent",
-        "text": "Pour la direction des transports : résumé rédigé par l'IA, lu à voix haute, exportable en PDF et CSV."
+        "text": "Pour la direction des transports : les chiffres clés du réseau, résumés en français, en anglais ou en arabe.",
+        "how": "Les chiffres sont calculés par nos algorithmes, puis l'IA rédige un résumé clair, lisible à voix haute et exportable en PDF et en CSV."
       }
     ],
     "trustKicker": "Confiance",
@@ -953,28 +960,32 @@
     "faqTitle": "Vous vous demandez…",
     "faq": [
       {
-        "q": "Les bus sur la carte sont-ils réels ?",
-        "a": "Les bus marqués « GPS réel » sont envoyés en direct par le téléphone des chauffeurs. Les autres sont simulés à partir des horaires de démonstration et clairement indiqués comme tels."
-      },
-      {
-        "q": "Est-ce gratuit ?",
-        "a": "Oui, totalement gratuit pour les voyageurs, sans publicité."
-      },
-      {
         "q": "Faut-il un compte ?",
-        "a": "Non pour la carte, les itinéraires, les lignes et les écrans d'arrêt. Un compte vérifié est nécessaire pour signaler, suivre une ligne et recevoir des alertes."
+        "a": "Non pour consulter : carte en direct, itinéraires, lignes, horaires et prix des trajets. Pour réserver un billet, signaler un problème, recevoir des alertes et utiliser l'assistant, il faut un compte gratuit : un code de confirmation est envoyé par e-mail, sans attente de validation."
+      },
+      {
+        "q": "Combien ça coûte ?",
+        "a": "L'application est gratuite et sans publicité. Vous payez seulement le prix du trajet, affiché avant de réserver. Le paiement en ligne CIB / Edahabia est la prochaine étape."
+      },
+      {
+        "q": "Une capture d'écran de mon billet peut-elle être utilisée par quelqu'un d'autre ?",
+        "a": "Non. Le QR code de votre billet change toutes les 30 secondes : une capture d'écran expire et est refusée au scan. Et un billet ne peut être validé qu'une seule fois."
+      },
+      {
+        "q": "Les bus sur la carte sont-ils réels ?",
+        "a": "Les bus marqués « GPS réel » sont suivis en direct grâce au téléphone des chauffeurs. Les autres sont simulés à partir des horaires de démonstration et indiqués comme tels."
       },
       {
         "q": "Comment évitez-vous les faux signalements ?",
-        "a": "Comptes validés, score de confiance, vérification de position, votes des autres voyageurs et modération par l'administrateur."
+        "a": "Comptes vérifiés par e-mail, score de confiance, vérification de position, votes des autres voyageurs et modération par l'administrateur."
       },
       {
         "q": "Ma position est-elle enregistrée ?",
-        "a": "Non. Elle sert seulement, sur le moment, à trouver l'arrêt le plus proche ou à vérifier un signalement."
+        "a": "Non. Elle sert seulement, sur le moment, à trouver l'arrêt le plus proche ou à vérifier un signalement. Seule la position du car est partagée, pendant le service du chauffeur."
       },
       {
         "q": "Fonctionne-t-il hors connexion ?",
-        "a": "L'application s'installe sur le téléphone et affiche les dernières informations consultées même sans réseau."
+        "a": "L'application s'installe sur le téléphone. Un billet déjà ouvert garde son QR code à jour même sans réseau."
       }
     ],
     "reviewsTitle": "Ils utilisent WinBus DZ",
@@ -983,8 +994,8 @@
     "teamKicker": "L'équipe",
     "teamTitle": "Équipe {name}",
     "teamLead": "Une équipe d'étudiants de Tizi Ouzou, pour le hackathon WEBLINE du CSI – UMMTO.",
-    "ctaTitle": "Prêt à ne plus attendre pour rien ?",
-    "ctaText": "Scannez le QR code pour ouvrir WinBus DZ sur votre téléphone, ou créez votre compte gratuit.",
+    "ctaTitle": "Prêt à voyager sans stress ?",
+    "ctaText": "Créez votre compte gratuit en une minute, avec un simple code reçu par e-mail. Ou scannez le QR code pour ouvrir WinBus DZ sur votre téléphone.",
     "qrAlt": "QR code vers WinBus DZ",
     "b2gKicker": "Pour les institutions",
     "b2gTitle": "Une offre B2G pour la wilaya et les opérateurs",
@@ -1051,7 +1062,16 @@
     "rateCount": "{count} avis vérifiés",
     "aboutTitle": "À propos de WinBus DZ",
     "aboutLead": "Le problème, nos innovations, l'offre aux institutions, la conformité à la loi algérienne et l'équipe.",
-    "aboutLink": "Institutions, conformité et équipe : à propos de WinBus DZ"
+    "aboutLink": "Institutions, conformité et équipe : à propos de WinBus DZ",
+    "heroAsk": "Votre car est-il",
+    "statsRoutes": "trajets",
+    "statsWilayas": "wilayas",
+    "bookSignup": "Créer mon compte pour réserver",
+    "bookAccountNote": "Compte gratuit · un code de confirmation par e-mail · aucune attente de validation",
+    "statusTitle": "Bus urbains de Tizi Ouzou en direct",
+    "statusUpdated": "mis à jour à {time}",
+    "aiLead": "Survolez ou touchez une carte pour voir comment ça marche.",
+    "aiHow": "Comment ça marche ?"
   },
   "privacy": {
     "title": "Politique de confidentialité",
@@ -1108,7 +1128,7 @@
     "perSeat": "{price} DA / place",
     "total": "Total : {price} DA",
     "book": "Réserver",
-    "loginToBook": "Connectez-vous pour réserver",
+    "loginToBook": "Créer un compte pour réserver",
     "rating": "{value} / 5 · {count, plural, one {# avis} other {# avis}}",
     "noRating": "Pas encore d'avis",
     "duration": "{duration}",
@@ -1119,7 +1139,11 @@
     "notifBody": "Voyage {from} → {to} : votre billet électronique est prêt.",
     "demoNote": "Tarifs et horaires indicatifs de démonstration. Les trajets fonctionnent dans les deux sens.",
     "onlyPassengers": "La réservation est réservée aux comptes voyageurs.",
-    "popular": "Trajets populaires"
+    "popular": "Trajets populaires",
+    "accountTitle": "Un compte gratuit est nécessaire pour réserver",
+    "accountText": "Vous pouvez consulter les trajets, les horaires et les prix librement. Pour réserver, créez votre compte : un code de confirmation vous est envoyé par e-mail, sans attente.",
+    "accountSignup": "Créer mon compte",
+    "accountLogin": "J'ai déjà un compte"
   },
   "tickets": {
     "title": "Mes réservations",

@@ -108,6 +108,8 @@ Contraintes garanties côté serveur :
 
 ## ✅ Tests
 
+`python3 tests/e2e_session.py` (4 vérifications) : réservation impossible sans compte, et un ancien cookie de connexion est refusé si la base est recréée (session liée à l'empreinte du compte).
+
 `python3 tests/e2e_mail_scan.py` (18 vérifications, serveur lancé avec `SMTP_HOST=127.0.0.1 SMTP_PORT=2525 SMTP_USER=test SMTP_PASS=test DEMO_SHOW_CODE=false`) : e-mails réellement reçus (code d'inscription, code admin, panne, place libérée) et scan dans un vrai navigateur du QR dynamique affiché sur le billet.
 
 

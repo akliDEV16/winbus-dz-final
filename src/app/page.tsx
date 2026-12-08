@@ -2,35 +2,31 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { alias } from "drizzle-orm/sqlite-core";
 import { and, avg, count, desc, eq } from "drizzle-orm";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import {
   ArrowRight,
-  BrainCircuit,
   ChevronDown,
-  FileText,
   LogIn,
   Map as MapIcon,
-  Mic,
-  QrCode,
   Route,
-  Search,
   ShieldCheck,
-  Siren,
   Star,
   Ticket,
 } from "lucide-react";
 import { Hero } from "@/components/home/hero";
 import { Section } from "@/components/home/section";
+import { Steps } from "@/components/home/steps";
+import { AiCards } from "@/components/home/ai-cards";
+import { NetworkStatus } from "@/components/home/network-status";
 import { Reveal } from "@/components/motion/reveal";
-import { LineBadge, buttonClasses } from "@/components/ui";
+import { buttonClasses } from "@/components/ui";
 import { getSessionUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { communes, reviews, routeReviews, routes, users } from "@/lib/db/schema";
+import { communes, reviews, routeReviews, routes, users, wilayas } from "@/lib/db/schema";
 import { ReviewForm } from "@/components/review-form";
 import { liveSnapshot, recentReports } from "@/lib/data";
-import { stopName } from "@/lib/network";
 import { appUrl } from "@/lib/mail";
-import { startOfDay } from "@/lib/time";
+import { formatMinutes, minutesOfDay, startOfDay } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -40,11 +36,11 @@ export default async function HomePage() {
   const t = await getTranslations("landing");
   const tr = await getTranslations("reportTypes");
   const ts = await getTranslations("status");
-  const locale = await getLocale();
   const user = await getSessionUser();
   const snap = await liveSnapshot();
   const reports = await recentReports(30);
   const reportsToday = reports.filter((r) => r.createdAt >= startOfDay(snap.now)).length;
+  const loggedIn = Boolean(user && user.status === "active");
   const db = await getDb();
   const approved = await db
     .select({ id: reviews.id, rating: reviews.rating, comment: reviews.comment, name: users.name })
@@ -53,6 +49,8 @@ export default async function HomePage() {
     .where(eq(reviews.status, "approved"))
     .orderBy(desc(reviews.createdAt))
     .limit(3);
+  const [{ routesCount }] = await db.select({ routesCount: count() }).from(routes).where(eq(routes.active, true));
+  const [{ wilayasCount }] = await db.select({ wilayasCount: count() }).from(wilayas);
   const [appStats] = await db.select({ avg: avg(reviews.rating), n: count() }).from(reviews).where(eq(reviews.status, "approved"));
   const appAvg = appStats?.n ? Number(appStats.avg) : 0;
   const origin = alias(communes, "origin");
@@ -77,68 +75,31 @@ export default async function HomePage() {
   const sampleQr = await QRCode.toDataURL("WB1.T-DEMO2026.winbus-dz-demo-ticket", { margin: 1, width: 220, color: { dark: "#0b1b3a", light: "#ffffff" } });
   const qr = await QRCode.toDataURL(appUrl(), { margin: 1, width: 320, color: { dark: "#0b1b3a", light: "#ffffff" } });
 
-  // Fil en direct : état des lignes + derniers signalements
-  const ticker = [
-    ...snap.network.lines.map((l) => {
-      const st = snap.states[l.id];
-      if (st?.disruption) return { color: l.color, code: l.code, text: tr(st.disruption) };
-      if (st && st.delay.minutes > 0) return { color: l.color, code: l.code, text: st.delay.source === "reported" ? ts("delayReported", { minutes: st.delay.minutes }) : ts("delayPredicted", { minutes: st.delay.minutes }) };
-      if (st?.crowded) return { color: l.color, code: l.code, text: ts("crowded") };
-      return { color: l.color, code: l.code, text: ts("normal") };
-    }),
-    ...reports.slice(0, 6).map((r) => {
-      const l = snap.network.lines.find((x) => x.id === r.lineId);
-      const s = snap.network.stops.find((x) => x.id === r.stopId);
-      return { color: l?.color ?? "#1d4ed8", code: l?.code ?? "?", text: `${tr(r.type)}${r.delayMinutes ? ` +${r.delayMinutes} min` : ""}${s ? ` · ${stopName(s, locale)}` : ""}` };
-    }),
-  ];
+  // État de chaque ligne urbaine (une pastille par ligne)
+  const status = snap.network.lines.map((l) => {
+    const st = snap.states[l.id];
+    if (st?.disruption) return { code: l.code, color: l.color, text: tr(st.disruption), tone: "bad" as const };
+    if (st && st.delay.minutes > 0)
+      return { code: l.code, color: l.color, text: st.delay.source === "reported" ? ts("delayReported", { minutes: st.delay.minutes }) : ts("delayPredicted", { minutes: st.delay.minutes }), tone: "warn" as const };
+    if (st?.crowded) return { code: l.code, color: l.color, text: ts("crowded"), tone: "warn" as const };
+    return { code: l.code, color: l.color, text: ts("normal"), tone: "ok" as const };
+  });
 
-  const steps = t.raw("steps") as Item[];
-  const ai = t.raw("ai") as Item[];
+  const steps = t.raw("steps") as (Item & { chip: string })[];
+  const ai = t.raw("ai") as (Item & { how: string })[];
   const faq = t.raw("faq") as { q: string; a: string }[];
-  const stepIcons = [Search, QrCode, MapIcon];
-  const aiIcons = [BrainCircuit, Mic, Siren, FileText];
 
   return (
     <>
-      <Hero network={snap.network} reportsToday={reportsToday} loggedIn={Boolean(user && user.status === "active")} />
+      <Hero network={snap.network} reportsToday={reportsToday} loggedIn={loggedIn} routesCount={routesCount} wilayasCount={wilayasCount} />
 
-      {/* Fil en direct */}
-      <div className="border-y border-border bg-surface/70 py-3" aria-label={t("tickerTitle")}>
-        <div className="flex overflow-hidden" dir="ltr">
-          <div className="flex shrink-0 animate-marquee gap-8 pe-8">
-            {[...ticker, ...ticker].map((item, i) => (
-              <span key={i} className="flex shrink-0 items-center gap-2 text-sm" aria-hidden={i >= ticker.length}>
-                <LineBadge code={item.code} color={item.color} className="h-6 min-w-6 text-xs" />
-                <span className="font-medium">{item.text}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+      {/* État du réseau urbain en direct */}
+      <NetworkStatus title={t("statusTitle")} updated={t("statusUpdated", { time: formatMinutes(minutesOfDay(snap.now)) })} items={status} />
 
-      {/* Solution en 3 étapes */}
+      {/* Comment ça marche : 3 étapes animées */}
       <div className="relative overflow-hidden bg-gradient-to-b from-transparent via-primary/5 to-transparent">
         <Section kicker={t("solutionKicker")} title={t("solutionTitle")}>
-          <ol className="grid gap-5 lg:grid-cols-3">
-            {steps.map((s, i) => {
-              const Icon = stepIcons[i];
-              return (
-                <Reveal key={s.title} delay={i * 0.12}>
-                  <li className="animated-border h-full p-6">
-                    <div className="mb-4 flex items-center gap-3">
-                      <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary-2 text-white shadow-lg shadow-primary/30">
-                        <Icon className="size-6" aria-hidden />
-                      </span>
-                      <span className="text-5xl font-black text-primary/15">{i + 1}</span>
-                    </div>
-                    <h3 className="text-lg font-bold">{s.title}</h3>
-                    <p className="mt-2 text-sm text-muted">{s.text}</p>
-                  </li>
-                </Reveal>
-              );
-            })}
-          </ol>
+          <Steps steps={steps} />
         </Section>
       </div>
 
@@ -167,11 +128,25 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link href="/voyages" className={buttonClasses("primary", "lg", "mt-6")}>
-              <Ticket className="size-5" aria-hidden />
-              {t("bookCta")}
-              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
-            </Link>
+            {loggedIn ? (
+              <Link href="/voyages" className={buttonClasses("primary", "lg", "mt-6")}>
+                <Ticket className="size-5" aria-hidden />
+                {t("bookCta")}
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+              </Link>
+            ) : (
+              <div className="mt-6 space-y-2">
+                <Link href="/inscription" className={buttonClasses("primary", "lg")}>
+                  <Ticket className="size-5" aria-hidden />
+                  {t("bookSignup")}
+                  <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+                </Link>
+                <p className="flex items-center gap-1.5 text-xs text-muted">
+                  <ShieldCheck className="size-3.5 text-success" aria-hidden />
+                  {t("bookAccountNote")}
+                </p>
+              </div>
+            )}
           </Reveal>
           <Reveal delay={0.15}>
             <div className="relative mx-auto max-w-sm animate-float">
@@ -205,25 +180,25 @@ export default async function HomePage() {
       {/* IA */}
       <div className="relative overflow-hidden bg-[#0b1b3a] text-white">
         <div className="grid-overlay absolute inset-0 opacity-30" aria-hidden />
-        <Section kicker={t("aiKicker")} title={t("aiTitle")} className="[&_h2]:text-white">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ai.map((a, i) => {
-              const Icon = aiIcons[i];
-              return (
-                <Reveal key={a.title} delay={i * 0.08}>
-                  <div className="h-full rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur transition hover:bg-white/10">
-                    <span className="mb-3 grid size-11 place-items-center rounded-2xl bg-cyan-400/15 text-cyan-300">
-                      <Icon className="size-5" aria-hidden />
-                    </span>
-                    <h3 className="font-bold">{a.title}</h3>
-                    <p className="mt-1 text-sm text-white/75">{a.text}</p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
+        <Section kicker={t("aiKicker")} title={t("aiTitle")} lead={t("aiLead")} className="[&_h2]:text-white [&_p]:text-white/80">
+          <AiCards items={ai} howLabel={t("aiHow")} />
         </Section>
       </div>
+
+      {/* FAQ */}
+      <Section kicker={t("faqKicker")} title={t("faqTitle")}>
+        <div className="mx-auto max-w-3xl space-y-3">
+          {faq.map((f) => (
+            <details key={f.q} className="card group p-0 [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 p-5 font-semibold">
+                {f.q}
+                <ChevronDown className="size-5 shrink-0 transition group-open:rotate-180" aria-hidden />
+              </summary>
+              <p className="px-5 pb-5 text-sm text-muted">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </Section>
 
       {/* Avis : note de l'application + avis sur les trajets */}
       <Section id="avis" kicker={t("reviewsTitle")} title={t("rateTitle")} lead={t("rateText")}>
@@ -305,21 +280,6 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      {/* FAQ */}
-      <Section kicker={t("faqKicker")} title={t("faqTitle")}>
-        <div className="mx-auto max-w-3xl space-y-3">
-          {faq.map((f) => (
-            <details key={f.q} className="card group p-0 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="flex cursor-pointer items-center justify-between gap-3 p-5 font-semibold">
-                {f.q}
-                <ChevronDown className="size-5 shrink-0 transition group-open:rotate-180" aria-hidden />
-              </summary>
-              <p className="px-5 pb-5 text-sm text-muted">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </Section>
-
       <p className="-mt-6 mb-10 text-center">
         <Link href="/a-propos" className={buttonClasses("ghost")}>
           {t("aboutLink")}
@@ -337,13 +297,19 @@ export default async function HomePage() {
                 <h2 className="text-3xl font-black sm:text-4xl">{t("ctaTitle")}</h2>
                 <p className="mt-3 max-w-xl text-white/85">{t("ctaText")}</p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <Link href="/voyages" className={buttonClasses("secondary", "lg", "bg-white text-[#1d4ed8] hover:bg-white/90")}>
-                    <Ticket className="size-5" aria-hidden />
-                    {t("bookCta")}
+                  <Link href={loggedIn ? "/voyages" : "/carte"} className={buttonClasses("secondary", "lg", "bg-white text-[#1d4ed8] hover:bg-white/90")}>
+                    {loggedIn ? <Ticket className="size-5" aria-hidden /> : <MapIcon className="size-5" aria-hidden />}
+                    {loggedIn ? t("bookCta") : t("ctaMap")}
                   </Link>
-                  <Link href="/inscription" className={buttonClasses("outline", "lg", "border-white/40 bg-transparent text-white hover:bg-white/10")}>
-                    {t("ctaSignup")}
-                  </Link>
+                  {loggedIn ? (
+                    <Link href="/espace" className={buttonClasses("outline", "lg", "border-white/40 bg-transparent text-white hover:bg-white/10")}>
+                      {t("ctaDemo")}
+                    </Link>
+                  ) : (
+                    <Link href="/inscription" className={buttonClasses("outline", "lg", "border-white/40 bg-transparent text-white hover:bg-white/10")}>
+                      {t("ctaSignup")}
+                    </Link>
+                  )}
                 </div>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}

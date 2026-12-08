@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
-import { Ticket } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import Link from "next/link";
+import { LogIn, ShieldCheck, Ticket, UserPlus } from "lucide-react";
+import { PageHeader, buttonClasses } from "@/components/ui";
 import { BookingSearch } from "@/components/booking/booking-search";
 import { loadGeo } from "@/lib/booking";
 import { getSessionUser } from "@/lib/auth";
@@ -29,6 +30,25 @@ export default async function BookingPage() {
   return (
     <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6">
       <PageHeader title={t("title")} subtitle={t("subtitle")} icon={<Ticket className="size-5" />} />
+      {!(user && user.status === "active") && (
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center">
+          <ShieldCheck className="size-8 shrink-0 text-primary" aria-hidden />
+          <div className="flex-1">
+            <p className="font-semibold">{t("accountTitle")}</p>
+            <p className="text-sm text-muted">{t("accountText")}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/inscription" className={buttonClasses("primary", "md")}>
+              <UserPlus className="size-4" aria-hidden />
+              {t("accountSignup")}
+            </Link>
+            <Link href="/connexion" className={buttonClasses("outline", "md")}>
+              <LogIn className="size-4" aria-hidden />
+              {t("accountLogin")}
+            </Link>
+          </div>
+        </div>
+      )}
       <BookingSearch geo={geo} loggedIn={Boolean(user && user.status === "active")} canBook={user?.role === "user"} popular={popular} favorites={favorites} />
     </div>
   );

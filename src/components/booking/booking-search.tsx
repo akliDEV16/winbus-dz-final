@@ -336,7 +336,7 @@ export function BookingSearch({
                       </Button>
                     )
                   ) : (
-                    <Link href="/connexion?next=/voyages" className={buttonClasses("primary", "md")}>
+                    <Link href="/inscription" className={buttonClasses("primary", "md")}>
                       {t("loginToBook")}
                     </Link>
                   )}
