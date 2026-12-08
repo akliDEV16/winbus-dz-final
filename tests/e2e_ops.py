@@ -53,10 +53,10 @@ tid=db.execute("select id from trips where route_id=? and depart_at=?",(rt,now-1
 uid=db.execute("select id from users where email=?",(A,)).fetchone()[0]
 db.execute("insert into reservations(code,user_id,trip_id,seats,status,created_at) values(?,?,?,1,'confirmed',?)",("WB-ARR"+ts[-3:],uid,tid,now))
 drv=S(); drv.post(B+"/api/auth/connexion",json={"email":"chauffeur@winbus.dz","password":"Demo2026!"})
-g=drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7333,"lng":3.9667,"speedKmh":60}); check("8 GPS chauffeur à Draâ Ben Khedda", g.ok, g.text)
+g=drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7333,"lng":3.9667,"speedKmh":60}); check("8 GPS chauffeur à Draâ Ben Khedda", g.ok, g.text); time.sleep(1.5)
 check("8b voyageur prévenu de l'arrivée à l'arrêt", notif(A,"arrival")==1)
-drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7334,"lng":3.9668,"speedKmh":5}); check("8c pas de doublon", notif(A,"arrival")==1)
-drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7754,"lng":3.0589,"speedKmh":5}); check("8d arrivée à destination (Alger)", notif(A,"arrival")==2)
+drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7334,"lng":3.9668,"speedKmh":5}); time.sleep(1.5); check("8c pas de doublon", notif(A,"arrival")==1)
+drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7754,"lng":3.0589,"speedKmh":5}); time.sleep(1.5); check("8d arrivée à destination (Alger)", notif(A,"arrival")==2)
 t=db.execute("select title from notifications n join users u on u.id=n.user_id where u.email=? and kind='arrival' order by n.id",(A,)).fetchall(); check("8e textes", "Draâ Ben Khedda" in t[0][0] and "Alger" in t[1][0], t)
 # favoris : A a réservé 2 fois TO-AZG
 for x in offers[:2]: pa.post(B+"/api/reservations",json={"routeId":x["routeId"],"direction":x["direction"],"departAt":x["departAt"],"seats":1})
@@ -64,4 +64,8 @@ html=re.sub(r"<!-- -->","",pa.get(B+"/voyages").text); check("9 trajet répété
 pc.post(B+"/api/reservations",json={"routeId":offers[3]["routeId"],"direction":0,"departAt":offers[3]["departAt"],"seats":1})
 h2=re.sub(r"<!-- -->","",pc.get(B+"/voyages").text); check("9b pas de favori après 1 seule réservation", " voyages</button>" not in h2 and "· 1 voyages" not in h2)
 tk=pb.get(B+f"/espace/reservations/{rid}").text; check("10 billet : formulaire objet perdu + suivi", "Objet perdu dans le car" in tk and "Retrouvé" in tk)
+# 11. Annulation refusée à moins de 30 min du départ
+rid2=db.execute("select id from reservations where code=?",("WB-ARR"+ts[-3:],)).fetchone()[0]
+db.execute("insert into tickets(reservation_id,code,status,created_at) values(?,?,'valid',?)",(rid2,"T-ARR"+ts,now))
+lc=pa.post(B+f"/api/reservations/{rid2}/annuler"); check("11 annulation refusée à moins de 30 min", lc.status_code==409, lc.text)
 print(f"\n{sum(R)}/{len(R)} tests OK")

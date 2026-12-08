@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
@@ -32,6 +33,6 @@ export async function POST(request: Request) {
     const stopIds = [...new Set(network.lines.filter((l) => body.lineIds.includes(l.id)).flatMap((l) => l.stopIds))];
     recipients = stopIds.length ? await db.query.users.findMany({ where: and(inArray(users.homeStopId, stopIds), eq(users.status, "active")) }) : [];
   }
-  await notifyUsers(db, recipients, "announcement", (t) => ({ title: t("notif.announcementTitle", { title: body.title }), body: body.body }), { link: "/espace/notifications", email: Boolean(body.email) });
+  after(() => notifyUsers(db, recipients, "announcement", (t) => ({ title: t("notif.announcementTitle", { title: body.title }), body: body.body }), { link: "/espace/notifications", email: Boolean(body.email) }));
   return ok({ sent: recipients.length });
 }

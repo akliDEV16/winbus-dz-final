@@ -252,12 +252,15 @@ export async function userReservations(userId: number) {
   return list.map((r) => ({ ...r, reviewed: reviewed.has(r.reservationId) })).sort((a, b) => b.departAt - a.departAt);
 }
 
+export const CANCEL_DEADLINE = 30 * MINUTE;
+
 /** Annulation par le voyageur (avant le départ, billet non utilisé) */
 export async function cancelReservation(userId: number, reservationId: number): Promise<"ok" | "not_found" | "too_late"> {
   const db = await getDb();
   const d = await reservationDetails({ reservationId });
   if (!d || d.userId !== userId || d.status !== "confirmed") return "not_found";
-  if (d.ticketStatus !== "valid" || d.departAt < Date.now()) return "too_late";
+  // Annulation au plus tard 30 min avant le départ (la place peut encore être reprise)
+  if (d.ticketStatus !== "valid" || d.departAt < Date.now() + CANCEL_DEADLINE) return "too_late";
   const updated = await db
     .update(tickets)
     .set({ status: "cancelled" })

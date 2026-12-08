@@ -297,7 +297,8 @@
     "historyTitle": "Check history",
     "historyEmpty": "No checks yet.",
     "gpsTitle": "Share my GPS position",
-    "gpsHint": "Passengers with a ticket follow your coach live from their ticket."
+    "gpsHint": "Passengers with a ticket follow your coach live from their ticket.",
+    "keepScreen": "The screen stays on while GPS is shared: keep this page open."
   },
   "notifications": {
     "title": "Notifications",
@@ -1038,7 +1039,9 @@
     "rateText": "Your opinion helps the whole community. It will be published after verification.",
     "rateLogin": "Log in to rate the app",
     "tripReviews": "Trip reviews",
-    "tripReviewsEmpty": "Passengers' trip reviews will appear here after their first trips."
+    "tripReviewsEmpty": "Passengers' trip reviews will appear here after their first trips.",
+    "rateFirst": "Be the first to rate WinBus DZ",
+    "rateCount": "{count} verified reviews"
   },
   "privacy": {
     "title": "Privacy policy",
@@ -1145,7 +1148,8 @@
     "open": "View ticket",
     "print": "Print the ticket",
     "route": "Trip {code}",
-    "usedAt": "Validated on {date}"
+    "usedAt": "Validated on {date}",
+    "cancelDeadline": "Cancellation possible up to 30 min before departure."
   },
   "ops": {
     "waitlist": "Notify me if a seat becomes free",

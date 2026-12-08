@@ -297,7 +297,8 @@
     "historyTitle": "Historique des contrôles",
     "historyEmpty": "Aucun contrôle pour l'instant.",
     "gpsTitle": "Partager ma position GPS",
-    "gpsHint": "Les voyageurs qui ont un billet suivent votre car en direct depuis leur billet."
+    "gpsHint": "Les voyageurs qui ont un billet suivent votre car en direct depuis leur billet.",
+    "keepScreen": "L'écran reste allumé pendant le partage GPS : gardez cette page ouverte."
   },
   "notifications": {
     "title": "Notifications",
@@ -1038,7 +1039,9 @@
     "rateText": "Votre avis aide toute la communauté. Il sera publié après vérification.",
     "rateLogin": "Connectez-vous pour noter l'application",
     "tripReviews": "Avis sur les trajets",
-    "tripReviewsEmpty": "Les avis des voyageurs sur les trajets apparaîtront ici après leurs premiers voyages."
+    "tripReviewsEmpty": "Les avis des voyageurs sur les trajets apparaîtront ici après leurs premiers voyages.",
+    "rateFirst": "Soyez le premier à noter WinBus DZ",
+    "rateCount": "{count} avis vérifiés"
   },
   "privacy": {
     "title": "Politique de confidentialité",
@@ -1145,7 +1148,8 @@
     "open": "Voir le billet",
     "print": "Imprimer le billet",
     "route": "Trajet {code}",
-    "usedAt": "Validé le {date}"
+    "usedAt": "Validé le {date}",
+    "cancelDeadline": "Annulation possible jusqu'à 30 min avant le départ."
   },
   "ops": {
     "waitlist": "Me prévenir si une place se libère",

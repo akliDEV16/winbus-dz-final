@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { and, eq, gte, inArray, lte } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { reservations, trips, users } from "@/lib/db/schema";
@@ -26,7 +27,8 @@ export async function POST() {
   const ids = [...new Set(upcoming.map((u) => u.userId))];
   if (ids.length) {
     const recipients = await db.query.users.findMany({ where: inArray(users.id, ids) });
-    await notifyUsers(db, recipients, "line_alert", (t) => ({ title: t("notif.lineAlertTitle", { code, type: t("reportTypes.breakdown") }), body: t("notif.lineAlertBodyNoStop", { type: t("reportTypes.breakdown"), minutes: "none" }) }), { link: "/espace/reservations", email: true });
+    // Envoi après la réponse : pas de délai dépassé même avec beaucoup de passagers
+    after(() => notifyUsers(db, recipients, "line_alert", (t) => ({ title: t("notif.lineAlertTitle", { code, type: t("reportTypes.breakdown") }), body: t("notif.lineAlertBodyNoStop", { type: t("reportTypes.breakdown"), minutes: "none" }) }), { link: "/espace/reservations", email: true }));
   }
   return ok({ done: true });
 }

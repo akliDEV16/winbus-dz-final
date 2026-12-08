@@ -410,14 +410,14 @@ export default async function HomePage() {
           <Reveal>
             <div className="card h-full p-6">
               <div className="flex items-center gap-4">
-                <p className="text-5xl font-black">{appAvg ? appAvg.toFixed(1) : "—"}</p>
+                <p className="text-5xl font-black">{appAvg ? appAvg.toFixed(1) : "★"}</p>
                 <div>
                   <p className="flex gap-0.5" dir="ltr" aria-label={`${appAvg.toFixed(1)}/5`}>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Star key={n} className={`size-5 ${n <= Math.round(appAvg) ? "fill-amber-400 text-amber-400" : "text-border"}`} aria-hidden />
                     ))}
                   </p>
-                  <p className="text-sm text-muted">{appStats?.n ?? 0} ★</p>
+                  <p className="text-sm text-muted">{appStats?.n ? t("rateCount", { count: appStats.n }) : t("rateFirst")}</p>
                 </div>
               </div>
               <div className="mt-6">

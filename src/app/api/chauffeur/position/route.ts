@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { liveBuses } from "@/lib/db/schema";
@@ -44,6 +45,6 @@ export async function POST(request: Request) {
   await db.insert(liveBuses).values({ driverId: auth.user.id, ...values }).onConflictDoUpdate({ target: liveBuses.driverId, set: values });
   invalidateSnapshot();
   // Chaque voyageur du car est prévenu à l'arrivée à chaque arrêt
-  await notifyStopArrivals(assignment.route.id, body.lat, body.lng);
+  after(() => notifyStopArrivals(assignment.route.id, body.lat, body.lng));
   return ok({ done: true, lineId });
 }

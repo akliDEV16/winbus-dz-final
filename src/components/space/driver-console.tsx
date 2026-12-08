@@ -24,6 +24,20 @@ export function DriverConsole() {
   const lastPos = useRef<GeolocationPosition | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const crowdedRef = useRef(crowded);
+  // L'écran reste allumé pendant le partage GPS (sinon le navigateur coupe la position)
+  const wake = useRef<{ release: () => Promise<void> } | null>(null);
+  const keepAwake = async () => {
+    try {
+      const nav = navigator as Navigator & { wakeLock?: { request: (type: "screen") => Promise<{ release: () => Promise<void> }> } };
+      if (nav.wakeLock && document.visibilityState === "visible") wake.current = await nav.wakeLock.request("screen");
+    } catch {
+      wake.current = null;
+    }
+  };
+  const releaseAwake = () => {
+    wake.current?.release().catch(() => {});
+    wake.current = null;
+  };
 
   useEffect(() => {
     crowdedRef.current = crowded;
@@ -46,6 +60,7 @@ export function DriverConsole() {
     watchId.current = null;
     timer.current = null;
     lastPos.current = null;
+    releaseAwake();
     setLive(false);
     await api("/api/chauffeur/fin", { body: {} });
   };
@@ -65,16 +80,23 @@ export function DriverConsole() {
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 },
     );
     timer.current = setInterval(send, 5000);
+    keepAwake();
     setLive(true);
   };
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // Au retour sur la page, on reprend le verrou d'écran si le partage est actif
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && watchId.current !== null) keepAwake();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
       if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
       if (timer.current) clearInterval(timer.current);
-    },
-    [],
-  );
+      releaseAwake();
+    };
+  }, []);
 
   const breakdown = async () => {
     const res = await api("/api/chauffeur/panne", { body: {} });
@@ -94,6 +116,7 @@ export function DriverConsole() {
           <p className="text-xs text-muted" aria-live="polite">
             {live ? `${t("live")} · ${t("sends", { count })}${lastSent ? ` · ${format.dateTime(lastSent, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : ""}` : t("gpsHint")}
           </p>
+          {live && <p className="mt-1 text-xs font-medium text-success">{t("keepScreen")}</p>}
         </div>
       </div>
       <div className="grid gap-2 sm:grid-cols-3">

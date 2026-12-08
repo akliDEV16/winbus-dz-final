@@ -79,6 +79,7 @@ export function TicketActions({ reservationId, canCancel, canTrack, canReview, r
             </Button>
           ))}
       </div>
+      {canCancel && <p className="text-xs text-muted">{t("cancelDeadline")}</p>}
       {canTrack && (
         <Card className="p-4">
           <p className="mb-2 flex items-center gap-2 font-semibold">

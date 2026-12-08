@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { getTranslations } from "next-intl/server";
 import { and, desc, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
-import { reservationDetails, ticketPayload } from "@/lib/booking";
+import { CANCEL_DEADLINE, reservationDetails, ticketPayload } from "@/lib/booking";
 import { TicketCard } from "@/components/booking/ticket-card";
 import { TicketActions } from "@/components/booking/ticket-actions";
 import { getDb } from "@/lib/db";
@@ -43,7 +43,7 @@ export default async function TicketPage({ params }: PageProps<"/espace/reservat
       <TicketCard d={d} qr={qr} now={now} />
       <TicketActions
         reservationId={d.reservationId}
-        canCancel={valid && d.departAt > now}
+        canCancel={valid && d.departAt > now + CANCEL_DEADLINE}
         canTrack={valid && Math.abs(d.departAt - now) < 12 * 3600_000}
         canReview={travelled}
         reviewed={reviewed}
