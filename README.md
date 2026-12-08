@@ -68,23 +68,80 @@
 
 Prérequis : Node.js 20 ou plus.
 
-```bash
-git clone https://github.com/<votre-compte>/winbus-dz.git
-cd winbus-dz
+```powershell
+git clone https://github.com/akliDEV16/winbus-dz-final.git
+cd winbus-dz-final
 npm install
 npm run dev
 ```
 
-Ouvrez http://localhost:3000 — sans configuration, le site fonctionne en **mode démo** (base SQLite locale `data/winbus.db`, codes e-mail affichés à l'écran, assistant sans IA générative).
+Ouvrez **http://localhost:3000**.
 
-Comptes de démonstration : `demo@winbus.dz` (voyageur) et `chauffeur@winbus.dz` (chauffeur), mot de passe `Demo2026!`.
-L'administration est accessible uniquement par l'adresse secrète définie dans `ADMIN_PATH`.
+Sans configuration de production, le projet peut fonctionner en **mode démo local** : base SQLite locale `data/winbus.db`, codes e-mail de démonstration affichés à l'écran et assistant sans IA générative. Le comportement exact dépend des variables d'environnement et de la configuration du projet.
+
+Comptes de démonstration :
+- Voyageur : `demo@winbus.dz` — mot de passe : `Demo2026!`
+- Chauffeur : `chauffeur@winbus.dz` — mot de passe : `Demo2026!`
+
+Le compte chauffeur doit être accepté et une ligne doit lui être affectée par l'administration avant de pouvoir tester toutes les fonctions liées à une ligne.
+
+L'administration est accessible uniquement par le chemin défini dans `ADMIN_PATH`. En local, le tableau des comptes de démonstration plus bas indique les identifiants de démonstration documentés dans ce README.
+
+## 🧪 Guide de test pour les jurés
+
+### Version en ligne
+
+- Dépôt GitHub : https://github.com/akliDEV16/winbus-dz-final
+- Site de démonstration communiqué pour le projet : https://winbus-dz-final.vercel.app
+
+Si Vercel affiche un autre domaine dans **Project → Domains**, utilisez le domaine de production affiché dans Vercel. La disponibilité du site et des comptes dépend du déploiement et de la base de données de production.
+
+### Tester l'espace Voyageur
+
+1. Ouvrir le site.
+2. Accéder à l'inscription ou à la connexion Voyageur.
+3. Utiliser le compte de démonstration ci-dessous si celui-ci existe dans la base de données utilisée :
+   - E-mail : `demo@winbus.dz`
+   - Mot de passe : `Demo2026!`
+4. Tester la recherche d'un trajet, les réservations, les billets QR, les signalements, les avis, les notifications et l'assistant.
+
+### Tester l'espace Chauffeur
+
+1. Ouvrir la connexion Chauffeur.
+2. Utiliser le compte de démonstration si celui-ci a été créé dans la base active :
+   - E-mail : `chauffeur@winbus.dz`
+   - Mot de passe : `Demo2026!`
+3. Le compte chauffeur doit être validé par un administrateur et avoir une ligne affectée.
+4. Tester les départs, le scanner QR, l'historique des contrôles, le partage GPS et le signalement d'une panne. Autoriser l'accès à la caméra et à la géolocalisation du navigateur si demandé.
+
+### Tester l'espace Administrateur
+
+- E-mail administrateur communiqué pour le projet : `aklimansouri258@gmail.com`
+- Chemin d'accès de production communiqué : `/gestion-winbus-2026-x92k`
+- Adresse complète (si le domaine Vercel est bien celui indiqué plus haut) : `https://winbus-dz-final.vercel.app/gestion-winbus-2026-x92k`
+- Mot de passe : utiliser la valeur réellement définie dans la variable `ADMIN_PASSWORD` de l'environnement concerné.
+- Code de double authentification : utiliser le code reçu par le canal configuré (par exemple e-mail).
+
+**Important :** le mot de passe administrateur de production n'est volontairement pas publié dans ce README. Le propriétaire du projet doit le communiquer directement aux jurés ou créer un compte temporaire dédié. Le chemin `ADMIN_PATH` n'est pas un mot de passe et ne remplace pas l'authentification.
+
+Dans l'administration, les jurés peuvent notamment tester les statistiques, la gestion des trajets, les comptes chauffeurs, les réservations, les billets, les signalements, les avis, les annonces et les rapports.
+
+### Vérification avant la démonstration
+
+- Vérifier que le site de production s'ouvre.
+- Vérifier que les variables d'environnement Vercel sont renseignées.
+- Vérifier que `DATABASE_URL` et `DATABASE_AUTH_TOKEN` pointent vers la base Turso attendue.
+- Vérifier que les deux comptes de démonstration existent bien dans cette base.
+- Vérifier que le chauffeur est validé et qu'une ligne lui est affectée.
+- Vérifier que l'adresse e-mail de l'administrateur reçoit le code 2FA.
+- Après toute modification des variables Vercel, redéployer l'application.
 
 ## ☁️ Déploiement (Vercel)
 
 1. Créez une base **Turso** : `turso db create winbus`, puis récupérez l'URL (`turso db show winbus --url`) et un jeton (`turso db tokens create winbus`).
-2. Dans Vercel → *Settings → Environment Variables*, renseignez les variables listées dans **`.env.example`** (session, admin, Turso, SMTP, IA, VAPID).
-3. `npx vercel --prod`
+2. Dans Vercel → *Settings → Environment Variables*, renseignez les variables réellement requises et listées dans **`.env.example`** (session, admin, Turso, SMTP, IA, VAPID).
+3. Vérifiez que `DATABASE_URL` et `DATABASE_AUTH_TOKEN` contiennent les vraies valeurs Turso, jamais des exemples ou des espaces réservés.
+4. Déployez avec `npx vercel --prod` ou déclenchez un nouveau déploiement depuis Vercel après un `git push`.
 
 ## 🔒 Sécurité et vie privée
 
@@ -117,8 +174,21 @@ Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` (
 
 ## 🔑 Comptes de démonstration
 
-| Rôle | Identifiant | Mot de passe |
-|---|---|---|
-| Voyageur | `demo@winbus.dz` | `Demo2026!` |
-| Chauffeur (ligne Tizi Ouzou ↔ Alger) | `chauffeur@winbus.dz` | `Demo2026!` |
-| Administrateur | adresse secrète `ADMIN_PATH`, e-mail `ADMIN_EMAIL`, mot de passe `ADMIN_PASSWORD` (en local : `/gestion-qx7`, `admin@winbus.dz`, `WinBus-Admin-2026!`) | code 2FA par e-mail |
+| Espace | Identifiant | Mot de passe / accès | Conditions |
+|---|---|---|---|
+| Voyageur | `demo@winbus.dz` | `Demo2026!` | Le compte doit exister dans la base active. |
+| Chauffeur | `chauffeur@winbus.dz` | `Demo2026!` | Le compte doit exister, être validé par l'admin et avoir une ligne affectée. |
+| Administrateur local (valeurs de démonstration documentées) | `admin@winbus.dz` | `WinBus-Admin-2026!` | Chemin local indiqué dans la configuration : `/gestion-qx7`. À utiliser uniquement si ces valeurs sont effectivement configurées en local. |
+| Administrateur de production | `aklimansouri258@gmail.com` | Valeur privée de `ADMIN_PASSWORD` | Chemin communiqué : `/gestion-winbus-2026-x92k` ; code 2FA requis. |
+
+**Attention aux comptes de démonstration :** la présence de ces identifiants dans le README ne crée pas automatiquement les comptes dans la base Turso. Avant la présentation, le propriétaire doit vérifier que les comptes Voyageur et Chauffeur ont bien été initialisés dans la base de production. Les paramètres locaux et ceux de Vercel peuvent être différents.
+
+## 🔐 Variables d'environnement et secrets
+
+- Consulter `.env.example` pour connaître les noms des variables attendues par le projet.
+- Ne jamais publier le fichier `.env`, `DATABASE_AUTH_TOKEN`, `SESSION_SECRET`, `ADMIN_PASSWORD`, une clé API IA, un mot de passe SMTP ou une clé VAPID privée.
+- Sur Vercel, ajouter les variables dans **Project → Settings → Environment Variables**, puis redéployer.
+- Pour les tests du jury, privilégier des comptes de démonstration ou un compte administrateur temporaire. Révoquer ou modifier les accès temporaires après la présentation.
+
+---
+Projet réalisé dans le cadre du hackathon **WEBLINE – CSI, UMMTO**, le 8 décembre 2026.
