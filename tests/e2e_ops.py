@@ -57,7 +57,10 @@ g=drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7333,"lng":3
 check("8b voyageur prévenu de l'arrivée à l'arrêt", notif(A,"arrival")==1)
 drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7334,"lng":3.9668,"speedKmh":5}); time.sleep(1.5); check("8c pas de doublon", notif(A,"arrival")==1)
 drv.post(B+"/api/chauffeur/position",json={"direction":0,"lat":36.7754,"lng":3.0589,"speedKmh":5}); time.sleep(1.5); check("8d arrivée à destination (Alger)", notif(A,"arrival")==2)
-t=db.execute("select title from notifications n join users u on u.id=n.user_id where u.email=? and kind='arrival' order by n.id",(A,)).fetchall(); check("8e textes", "Draâ Ben Khedda" in t[0][0] and "Alger" in t[1][0], t)
+t=db.execute("select title from notifications n join users u on u.id=n.user_id where u.email=? and kind='arrival' order by n.id",(A,)).fetchall(); check("8e textes (arrêt + heure)", "Draâ Ben Khedda" in t[0][0] and "Alger" in t[1][0] and ":" in t[0][0], t)
+b=db.execute("select body from notifications n join users u on u.id=n.user_id where u.email=? and kind='arrival' order by n.id",(A,)).fetchall()
+check("8f détails : prochain arrêt, arrivée prévue, arrêts restants, retard", "Prochain arrêt : Boumerdès" in b[0][0] and "Arrivée à Alger-Centre prévue" in b[0][0] and "restant" in b[0][0] and "retard" in b[0][0] or "à l'heure" in b[0][0], b[0][0])
+check("8g arrivée finale avec durée du trajet", "min de route" in b[1][0], b[1][0])
 # favoris : A a réservé 2 fois TO-AZG
 for x in offers[:2]: pa.post(B+"/api/reservations",json={"routeId":x["routeId"],"direction":x["direction"],"departAt":x["departAt"],"seats":1})
 html=re.sub(r"<!-- -->","",pa.get(B+"/voyages").text); check("9 trajet répété = favori automatique", "Tizi Ouzou → Azazga · 2 voyages" in html)
@@ -68,4 +71,11 @@ tk=pb.get(B+f"/espace/reservations/{rid}").text; check("10 billet : formulaire o
 rid2=db.execute("select id from reservations where code=?",("WB-ARR"+ts[-3:],)).fetchone()[0]
 db.execute("insert into tickets(reservation_id,code,status,created_at) values(?,?,'valid',?)",(rid2,"T-ARR"+ts,now))
 lc=pa.post(B+f"/api/reservations/{rid2}/annuler"); check("11 annulation refusée à moins de 30 min", lc.status_code==409, lc.text)
+tl=re.sub(r"<!-- -->","",pa.get(B+f"/espace/reservations/{rid2}").text)
+check("12 billet : frise arrêt par arrêt (passé à…)", "Votre trajet, arrêt par arrêt" in tl and "passé à" in tl and "Le car est ici" in tl)
+def ask(sess,q): return sess.post(B+"/api/assistant",json={"messages":[{"role":"user","content":q}],"locale":"fr"}).json().get("reply","")
+r1=ask(pa,"Combien ça coûte de Tizi Ouzou à Alger demain ?"); check("13 assistant : prix d'un trajet", "DA par place" in r1 and "Départs" in r1, r1)
+r2=ask(pa,"Donne-moi mes réservations"); check("13b assistant : mes réservations", "réservation" in r2 and "Tizi Ouzou" in r2, r2)
+r3=ask(S(),"mes billets"); check("13c assistant : réservations protégées (non connecté)", "Connectez-vous" in r3, r3)
+r4=ask(pa,"Combien pour aller à Béjaïa ?"); check("13d assistant : une seule ville = départ Tizi Ouzou", "Béjaïa" in r4 and "DA" in r4, r4)
 print(f"\n{sum(R)}/{len(R)} tests OK")

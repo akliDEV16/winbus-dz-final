@@ -142,7 +142,8 @@
     "wait": "Attente moyenne : {minutes} min",
     "geoError": "Impossible d'obtenir votre position. Choisissez un arrêt de départ.",
     "howItWorks": "Comment c'est calculé ?",
-    "howItWorksText": "Chaque arrêt est un nœud du graphe. Les trajets en bus, l'attente (la moitié de la fréquence), les retards en cours et la marche à pied sont des arêtes pondérées par le temps. Dijkstra trouve le chemin de durée minimale."
+    "howItWorksText": "Chaque arrêt est un nœud du graphe. Les trajets en bus, l'attente (la moitié de la fréquence), les retards en cours et la marche à pied sont des arêtes pondérées par le temps. Dijkstra trouve le chemin de durée minimale.",
+    "stopsVia": "arrêts : {stops}"
   },
   "lines": {
     "title": "Lignes et prévisions",
@@ -538,10 +539,12 @@
       "returned": "Votre objet « {description} » vous a été remis. Dossier clôturé.",
       "not_found": "Malgré nos recherches, votre objet « {description} » n'a pas été retrouvé."
     },
-    "arrivalTitle": "Votre car est à {stop}",
-    "arrivalBody": "Votre car vient d'arriver à {stop}. Prochain arrêt : {next}.",
-    "arrivedFinalTitle": "Arrivée à {stop}",
-    "arrivedFinalBody": "Votre car est arrivé à destination : {stop}. Bon séjour et merci d'avoir voyagé avec WinBus DZ !"
+    "arrivalTitle": "📍 {stop} · {time}",
+    "arrivalBody": "Votre car est arrivé à {stop} à {time} ({delay}). Prochain arrêt : {next} vers {nextTime}. Arrivée à {dest} prévue vers {destTime} · {left, plural, one {# arrêt restant} other {# arrêts restants}}.",
+    "arrivedFinalTitle": "🏁 Arrivée à {stop} · {time}",
+    "arrivedFinalBody": "Votre car est arrivé à destination, {stop}, à {time} après {minutes} min de route ({delay}). Bon séjour et merci d'avoir voyagé avec WinBus DZ !",
+    "onTime": "à l'heure",
+    "lateBy": "{minutes} min de retard"
   },
   "admin": {
     "title": "Administration",
@@ -1149,7 +1152,11 @@
     "print": "Imprimer le billet",
     "route": "Trajet {code}",
     "usedAt": "Validé le {date}",
-    "cancelDeadline": "Annulation possible jusqu'à 30 min avant le départ."
+    "cancelDeadline": "Annulation possible jusqu'à 30 min avant le départ.",
+    "timeline": "Votre trajet, arrêt par arrêt",
+    "passedAt": "passé à {time}",
+    "expectedAt": "prévu vers {time}",
+    "here": "Le car est ici"
   },
   "ops": {
     "waitlist": "Me prévenir si une place se libère",

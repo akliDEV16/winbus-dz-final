@@ -108,7 +108,7 @@ Contraintes garanties côté serveur :
 
 ## ✅ Tests
 
-Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` (44 vérifications) et `python3 tests/e2e_ops.py` (26 vérifications : liste d'attente, car supplémentaire, place libérée, objets perdus, arrivée aux arrêts, favoris). Les 44 premières couvrent : (inscription voyageur sans validation, chauffeur en attente puis accepté, affectation unique, recherche locale et interwilaya, réservation, QR, scan valide, billet déjà utilisé, QR falsifié, mauvaise ligne, billet annulé, 5 scans simultanés → 1 seul validé, restrictions de rôles, administration).
+Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` (44 vérifications) et `python3 tests/e2e_ops.py` (33 vérifications : liste d'attente, car supplémentaire, place libérée, objets perdus, arrivée aux arrêts, favoris). Les 44 premières couvrent : (inscription voyageur sans validation, chauffeur en attente puis accepté, affectation unique, recherche locale et interwilaya, réservation, QR, scan valide, billet déjà utilisé, QR falsifié, mauvaise ligne, billet annulé, 5 scans simultanés → 1 seul validé, restrictions de rôles, administration).
 
 ## 🔑 Comptes de démonstration
 

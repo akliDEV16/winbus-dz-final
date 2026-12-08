@@ -10,6 +10,8 @@ import { TicketActions } from "@/components/booking/ticket-actions";
 import { getDb } from "@/lib/db";
 import { lostItems, routeReviews } from "@/lib/db/schema";
 import { LostItem } from "@/components/booking/lost-item";
+import { TripTimeline } from "@/components/booking/trip-timeline";
+import { tripTimeline } from "@/lib/operations";
 import { nowMs } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +39,7 @@ export default async function TicketPage({ params }: PageProps<"/espace/reservat
     .from(lostItems)
     .where(and(eq(lostItems.reservationId, d.reservationId), eq(lostItems.userId, user.id)))
     .orderBy(desc(lostItems.createdAt));
+  const timeline = d.status === "confirmed" ? await tripTimeline(d.routeId, d.direction, d.departAt) : [];
   const travelled = d.status === "confirmed" && (d.ticketStatus === "used" || d.departAt < now);
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -48,6 +51,7 @@ export default async function TicketPage({ params }: PageProps<"/espace/reservat
         canReview={travelled}
         reviewed={reviewed}
       />
+      {timeline.length > 1 && <TripTimeline stops={timeline} />}
       {d.status === "confirmed" && d.departAt < now + 2 * 3600_000 && <LostItem reservationId={d.reservationId} items={lost} />}
     </div>
   );

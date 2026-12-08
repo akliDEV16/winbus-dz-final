@@ -16,7 +16,15 @@ export function describeRoute(snap: LiveSnapshot, fromId: string, toId: string, 
     if (leg.type === "walk") return `${t("route.walk", { minutes: Math.max(1, Math.round(leg.minutes)), distance: `${Math.round(leg.distanceM)} m` })}${leg.toStopId ? ` ${t("route.walkTo", { stop: s(leg.toStopId) })}` : ""}`;
     const line = network.lines.find((l) => l.id === leg.lineId);
     const terminus = line ? (leg.direction === 0 ? line.stopIds.at(-1)! : line.stopIds[0]) : leg.toStopId;
-    return `${t("route.takeLine", { code: line?.code ?? "" })} (${s(leg.fromStopId)}, ${t("route.direction", { stop: s(terminus) })}) → ${t("route.getOff", { stop: s(leg.toStopId) })}`;
+    // Arrêts traversés sur ce tronçon, dans le sens du trajet
+    let between: string[] = [];
+    if (line) {
+      const a = line.stopIds.indexOf(leg.fromStopId);
+      const b = line.stopIds.indexOf(leg.toStopId);
+      if (a >= 0 && b >= 0) between = (a <= b ? line.stopIds.slice(a, b + 1) : line.stopIds.slice(b, a + 1).reverse()).map(s);
+    }
+    const via = between.length > 2 ? ` — ${t("route.stopsVia", { stops: between.join(" · ") })}` : "";
+    return `${t("route.takeLine", { code: line?.code ?? "" })} (${s(leg.fromStopId)}, ${t("route.direction", { stop: s(terminus) })}) → ${t("route.getOff", { stop: s(leg.toStopId) })}${via}`;
   });
   const next = route.nextDepartureAt ? ` ${t("route.nextBus", { time: formatMinutes(minutesOfDay(route.nextDepartureAt)) })}.` : "";
   return `${s(fromId)} → ${s(toId)} : ${t("route.total", { minutes: route.totalMin })}, ${t("route.transfers", { count: route.transfers })}.${next}\n${parts.map((p, i) => `${i + 1}. ${p}`).join("\n")}`;

@@ -142,7 +142,8 @@
     "wait": "Average wait: {minutes} min",
     "geoError": "Unable to get your location. Choose a departure stop.",
     "howItWorks": "How is it computed?",
-    "howItWorksText": "Each stop is a node of the graph. Bus rides, waiting (half the frequency), current delays and walking are edges weighted by time. Dijkstra finds the path with the shortest duration."
+    "howItWorksText": "Each stop is a node of the graph. Bus rides, waiting (half the frequency), current delays and walking are edges weighted by time. Dijkstra finds the path with the shortest duration.",
+    "stopsVia": "stops: {stops}"
   },
   "lines": {
     "title": "Lines and forecasts",
@@ -538,10 +539,12 @@
       "returned": "Your item \"{description}\" has been returned to you. Case closed.",
       "not_found": "Despite our search, your item \"{description}\" was not found."
     },
-    "arrivalTitle": "Your coach is at {stop}",
-    "arrivalBody": "Your coach has just arrived at {stop}. Next stop: {next}.",
-    "arrivedFinalTitle": "Arrived at {stop}",
-    "arrivedFinalBody": "Your coach has reached its destination: {stop}. Enjoy your stay and thank you for travelling with WinBus DZ!"
+    "arrivalTitle": "📍 {stop} · {time}",
+    "arrivalBody": "Your coach arrived at {stop} at {time} ({delay}). Next stop: {next} around {nextTime}. Arrival at {dest} expected around {destTime} · {left, plural, one {# stop left} other {# stops left}}.",
+    "arrivedFinalTitle": "🏁 Arrived at {stop} · {time}",
+    "arrivedFinalBody": "Your coach reached its destination, {stop}, at {time} after {minutes} min on the road ({delay}). Enjoy your stay and thank you for travelling with WinBus DZ!",
+    "onTime": "on time",
+    "lateBy": "{minutes} min late"
   },
   "admin": {
     "title": "Administration",
@@ -1149,7 +1152,11 @@
     "print": "Print the ticket",
     "route": "Trip {code}",
     "usedAt": "Validated on {date}",
-    "cancelDeadline": "Cancellation possible up to 30 min before departure."
+    "cancelDeadline": "Cancellation possible up to 30 min before departure.",
+    "timeline": "Your trip, stop by stop",
+    "passedAt": "passed at {time}",
+    "expectedAt": "expected around {time}",
+    "here": "The coach is here"
   },
   "ops": {
     "waitlist": "Notify me if a seat becomes free",

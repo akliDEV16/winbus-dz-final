@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "./db";
-import { communes, driverAssignments, lostItems, reservations, routes, trips, users, waitlist } from "./db/schema";
+import { communes, driverAssignments, lostItems, reservations, routes, sentAlerts, trips, users, waitlist } from "./db/schema";
 import { reservationDetails, toRouteView } from "./booking";
 import { notifyAdmins, notifyUsers, onceOnly } from "./notify";
 import { DAY, DZ_OFFSET, HOUR, MINUTE, formatMinutes, minutesOfDay } from "./time";
@@ -222,7 +222,32 @@ function distanceKm(a: [number, number], b: [number, number]) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-/** Appelé à chaque position GPS du chauffeur : prévient les voyageurs quand le car arrive à un arrêt */
+/** Arrêts d'un trajet dans le sens du voyage, avec l'heure prévue à chacun (au prorata des distances) */
+async function stopsPlan(route: typeof routes.$inferSelect, direction: number, departAt: number) {
+  const db = await getDb();
+  const [o, d] = await Promise.all([
+    db.query.communes.findFirst({ where: eq(communes.id, route.originCommuneId) }),
+    db.query.communes.findFirst({ where: eq(communes.id, route.destCommuneId) }),
+  ]);
+  const names = [o?.name ?? "", ...toRouteView(route).via, d?.name ?? ""];
+  const ordered = direction === 0 ? names : [...names].reverse();
+  const cumul = [0];
+  for (let i = 1; i < ordered.length; i++) {
+    const p = PLACES[ordered[i - 1]];
+    const q = PLACES[ordered[i]];
+    cumul.push(cumul[i - 1] + (p && q ? distanceKm(p, q) : 0));
+  }
+  const total = cumul.at(-1) || 1;
+  const duration = route.durationMin * MINUTE;
+  return ordered.map((name, i) => ({
+    name,
+    coords: PLACES[name] ?? null,
+    // sans coordonnées connues, on répartit l'heure selon la position dans la liste
+    expectedAt: departAt + Math.round(duration * (cumul.at(-1) ? cumul[i] / total : i / Math.max(1, ordered.length - 1))),
+  }));
+}
+
+/** Appelé à chaque position GPS du chauffeur : à chaque arrêt, les voyageurs reçoivent heure, retard, prochain arrêt et arrivée prévue */
 export async function notifyStopArrivals(routeId: number, lat: number, lng: number) {
   const db = await getDb();
   const route = await db.query.routes.findFirst({ where: eq(routes.id, routeId) });
@@ -232,38 +257,70 @@ export async function notifyStopArrivals(routeId: number, lat: number, lng: numb
     .select()
     .from(trips)
     .where(and(eq(trips.routeId, routeId), gt(trips.departAt, now - route.durationMin * MINUTE - 2 * HOUR), sql`${trips.departAt} <= ${now + 20 * MINUTE}`));
-  if (!running.length) return;
-  const [o, d] = await Promise.all([
-    db.query.communes.findFirst({ where: eq(communes.id, route.originCommuneId) }),
-    db.query.communes.findFirst({ where: eq(communes.id, route.destCommuneId) }),
-  ]);
-  const view = toRouteView(route);
   const here: [number, number] = [lat, lng];
   for (const trip of running) {
-    const names = [o?.name ?? "", ...view.via, d?.name ?? ""];
-    const ordered = trip.direction === 0 ? names : [...names].reverse();
-    const idx = ordered.findIndex((n) => PLACES[n] && distanceKm(here, PLACES[n]) <= 2);
+    const plan = await stopsPlan(route, trip.direction, trip.departAt);
+    const idx = plan.findIndex((p) => p.coords && distanceKm(here, p.coords) <= 2);
     if (idx < 0) continue;
-    const stop = ordered[idx];
-    if (!(await onceOnly(db, `arrival:${trip.id}:${stop}`))) continue;
+    const stop = plan[idx];
+    if (!(await onceOnly(db, `arrival:${trip.id}:${stop.name}`))) continue;
     const passengers = await db
       .select({ u: users })
       .from(reservations)
       .innerJoin(users, eq(users.id, reservations.userId))
       .where(and(eq(reservations.tripId, trip.id), eq(reservations.status, "confirmed")));
-    const last = idx === ordered.length - 1;
-    const next = last ? null : ordered[idx + 1];
+    if (!passengers.length) continue;
+    const last = idx === plan.length - 1;
+    // Retard mesuré à cet arrêt, reporté sur la suite du trajet
+    const delayMin = Math.round((now - stop.expectedAt) / MINUTE);
+    const shift = Math.max(0, now - stop.expectedAt);
+    const next = last ? null : plan[idx + 1];
+    const dest = plan[plan.length - 1];
+    const time = hhmm(now);
     await notifyUsers(
       db,
       passengers.map((p) => p.u),
       "arrival",
-      (t) => ({
-        title: t(last ? "notif.arrivedFinalTitle" : "notif.arrivalTitle", { stop }),
-        body: last ? t("notif.arrivedFinalBody", { stop }) : t("notif.arrivalBody", { stop, next: next ?? "" }),
-      }),
+      (t) => {
+        const delay = delayMin > 2 ? t("notif.lateBy", { minutes: delayMin }) : t("notif.onTime");
+        return last
+          ? {
+              title: t("notif.arrivedFinalTitle", { stop: stop.name, time }),
+              body: t("notif.arrivedFinalBody", { stop: stop.name, time, minutes: Math.max(1, Math.round((now - trip.departAt) / MINUTE)), delay }),
+            }
+          : {
+              title: t("notif.arrivalTitle", { stop: stop.name, time }),
+              body: t("notif.arrivalBody", {
+                stop: stop.name,
+                time,
+                delay,
+                next: next!.name,
+                nextTime: hhmm(next!.expectedAt + shift),
+                dest: dest.name,
+                destTime: hhmm(dest.expectedAt + shift),
+                left: plan.length - 1 - idx,
+              }),
+            };
+      },
       { link: "/espace/reservations" },
     );
   }
+}
+
+/** Frise du trajet pour le billet : arrêts passés (heure réelle) et à venir (heure prévue) */
+export async function tripTimeline(routeId: number, direction: number, departAt: number) {
+  const db = await getDb();
+  const route = await db.query.routes.findFirst({ where: eq(routes.id, routeId) });
+  if (!route) return [];
+  const trip = await db.query.trips.findFirst({ where: and(eq(trips.routeId, routeId), eq(trips.direction, direction), eq(trips.departAt, departAt)) });
+  const plan = await stopsPlan(route, direction, departAt);
+  const passed = trip
+    ? await db
+        .select({ key: sentAlerts.key, at: sentAlerts.createdAt })
+        .from(sentAlerts)
+        .where(inArray(sentAlerts.key, plan.map((p) => `arrival:${trip.id}:${p.name}`)))
+    : [];
+  return plan.map((p) => ({ name: p.name, expectedAt: p.expectedAt, passedAt: passed.find((x) => x.key === `arrival:${trip!.id}:${p.name}`)?.at ?? null }));
 }
 
 /* ------------------------------------------------------------------ */
