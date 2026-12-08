@@ -16,7 +16,7 @@ export function pushConfigured(): boolean {
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   if (!publicKey || !privateKey) return (configured = false);
   try {
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:contact@qatra.dz", publicKey, privateKey);
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:contact@winbus.dz", publicKey, privateKey);
     configured = true;
   } catch (error) {
     console.error("Clés VAPID invalides", error);

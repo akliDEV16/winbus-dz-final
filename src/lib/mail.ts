@@ -33,7 +33,7 @@ export function appUrl(): string {
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** Gabarit HTML commun à tous les e-mails QATRA */
+/** Gabarit HTML commun à tous les e-mails WinBus DZ */
 export function emailLayout(opts: { locale: string; title: string; paragraphs: string[]; code?: string; button?: { label: string; href: string }; footer: string }) {
   const dir = opts.locale === "ar" ? "rtl" : "ltr";
   const align = dir === "rtl" ? "right" : "left";
@@ -46,7 +46,7 @@ export function emailLayout(opts: { locale: string; title: string; paragraphs: s
     : "";
   return `<!doctype html><html lang="${opts.locale}" dir="${dir}"><body style="margin:0;padding:24px;background:#f0f9ff;font-family:Arial,Helvetica,sans-serif">
 <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #bae6fd;text-align:${align}">
-<div style="padding:22px 26px;background:linear-gradient(135deg,#0c4a6e,#0284c7);color:#ffffff;font-size:22px;font-weight:700">💧 QATRA</div>
+<div style="padding:22px 26px;background:linear-gradient(135deg,#0c4a6e,#0284c7);color:#ffffff;font-size:22px;font-weight:700">🚌 WinBus DZ</div>
 <div style="padding:26px">
 <h1 style="margin:0 0 16px;font-size:20px;color:#0c4a6e">${escape(opts.title)}</h1>
 ${body}${code}${button}
@@ -62,7 +62,7 @@ export async function sendMail(to: string, subject: string, html: string): Promi
     return false;
   }
   try {
-    await t.sendMail({ from: process.env.SMTP_FROM || `QATRA <${process.env.SMTP_USER}>`, to, subject, html });
+    await t.sendMail({ from: process.env.SMTP_FROM || `WinBus DZ <${process.env.SMTP_USER}>`, to, subject, html });
     return true;
   } catch (error) {
     console.error("Échec de l'envoi de l'e-mail", error);
