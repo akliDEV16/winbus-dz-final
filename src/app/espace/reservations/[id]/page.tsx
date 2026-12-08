@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { getTranslations } from "next-intl/server";
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { reservationDetails, ticketPayload } from "@/lib/booking";
 import { TicketCard } from "@/components/booking/ticket-card";
 import { TicketActions } from "@/components/booking/ticket-actions";
 import { getDb } from "@/lib/db";
-import { routeReviews } from "@/lib/db/schema";
+import { lostItems, routeReviews } from "@/lib/db/schema";
+import { LostItem } from "@/components/booking/lost-item";
 import { nowMs } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,11 @@ export default async function TicketPage({ params }: PageProps<"/espace/reservat
   const qr = await QRCode.toDataURL(ticketPayload(d.ticketCode), { margin: 1, width: 360, errorCorrectionLevel: "M" });
   const db = await getDb();
   const reviewed = Boolean(await db.query.routeReviews.findFirst({ where: eq(routeReviews.reservationId, d.reservationId) }));
+  const lost = await db
+    .select({ id: lostItems.id, description: lostItems.description, status: lostItems.status, note: lostItems.note })
+    .from(lostItems)
+    .where(and(eq(lostItems.reservationId, d.reservationId), eq(lostItems.userId, user.id)))
+    .orderBy(desc(lostItems.createdAt));
   const travelled = d.status === "confirmed" && (d.ticketStatus === "used" || d.departAt < now);
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -42,6 +48,7 @@ export default async function TicketPage({ params }: PageProps<"/espace/reservat
         canReview={travelled}
         reviewed={reviewed}
       />
+      {d.status === "confirmed" && d.departAt < now + 2 * 3600_000 && <LostItem reservationId={d.reservationId} items={lost} />}
     </div>
   );
 }

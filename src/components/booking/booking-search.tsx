@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownUp, ArrowRight, Bus, CalendarDays, Clock, MapPin, Search, Star, Ticket, Users } from "lucide-react";
+import { ArrowDownUp, ArrowRight, BellRing, Bus, CalendarDays, Clock, Heart, MapPin, Search, Star, Ticket, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -49,7 +49,21 @@ function CommuneSelect({ geo, wilayaId, value, onChange, id, label }: { geo: Geo
 }
 
 /** Recherche et réservation : wilaya → commune → destination → date → places */
-export function BookingSearch({ geo, canBook, loggedIn, popular }: { geo: Geo; canBook: boolean; loggedIn: boolean; popular: { from: number; to: number; label: string }[] }) {
+export function BookingSearch({
+  geo,
+  canBook,
+  loggedIn,
+  popular,
+  favorites = [],
+}: {
+  geo: Geo;
+  canBook: boolean;
+  loggedIn: boolean;
+  popular: { from: number; to: number; label: string }[];
+  favorites?: { from: number; to: number; label: string; times: number }[];
+}) {
+  const to_ = useTranslations("ops");
+  const [waiting, setWaiting] = useState<string[]>([]);
   const t = useTranslations("booking");
   const te = useTranslations("errors");
   const locale = useLocale();
@@ -172,6 +186,36 @@ export function BookingSearch({ geo, canBook, loggedIn, popular }: { geo: Geo; c
           </Button>
           <p className="text-xs text-muted">{t("demoNote")}</p>
         </form>
+        {favorites.length > 0 && (
+          <Card className="border-primary/30 bg-primary/5 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <Heart className="size-4 fill-primary text-primary" aria-hidden />
+              {to_("favorites")}
+            </p>
+            <p className="mb-2 text-xs text-muted">{to_("favoritesHint")}</p>
+            <div className="flex flex-wrap gap-2">
+              {favorites.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => {
+                    const fc = geo.communes.find((c) => c.id === p.from);
+                    const tc = geo.communes.find((c) => c.id === p.to);
+                    if (!fc || !tc) return;
+                    setFromWilaya(fc.wilayaId);
+                    setToWilaya(tc.wilayaId);
+                    setFrom(String(fc.id));
+                    setTo(String(tc.id));
+                    search(String(fc.id), String(tc.id));
+                  }}
+                  className="rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
+                >
+                  {p.label} · {to_("times", { count: p.times })}
+                </button>
+              ))}
+            </div>
+          </Card>
+        )}
         {popular.length > 0 && (
           <Card className="p-4">
             <p className="mb-2 text-sm font-semibold">{t("popular")}</p>
@@ -265,10 +309,32 @@ export function BookingSearch({ geo, canBook, loggedIn, popular }: { geo: Geo; c
                   {loggedIn && !canBook ? (
                     <span className="text-xs text-muted">{t("onlyPassengers")}</span>
                   ) : loggedIn ? (
-                    <Button onClick={() => book(o)} loading={booking === key} disabled={full}>
-                      <Ticket className="size-4" aria-hidden />
-                      {t("book")}
-                    </Button>
+                    full ? (
+                      waiting.includes(key) ? (
+                        <span className="max-w-56 text-xs font-medium text-success">{to_("waitlistDone")}</span>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          loading={booking === key}
+                          onClick={async () => {
+                            setBooking(key);
+                            const res = await api("/api/attente", { body: { routeId: o.routeId, direction: o.direction, departAt: o.departAt, seats } });
+                            setBooking(null);
+                            if (!res.ok) return toast.error(te(res.error as never));
+                            setWaiting((w) => [...w, key]);
+                            toast.success(to_("waitlistDone"));
+                          }}
+                        >
+                          <BellRing className="size-4" aria-hidden />
+                          {to_("waitlist")}
+                        </Button>
+                      )
+                    ) : (
+                      <Button onClick={() => book(o)} loading={booking === key}>
+                        <Ticket className="size-4" aria-hidden />
+                        {t("book")}
+                      </Button>
+                    )
                   ) : (
                     <Link href="/connexion?next=/voyages" className={buttonClasses("primary", "md")}>
                       {t("loginToBook")}

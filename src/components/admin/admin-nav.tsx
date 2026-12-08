@@ -1,6 +1,6 @@
 "use client";
 
-import { Bus, ExternalLink, Globe2, Route, TicketCheck, LayoutDashboard, LogOut, Megaphone, MessageSquare, Siren, Star, Users } from "lucide-react";
+import { Bus, ExternalLink, Workflow, Globe2, Route, TicketCheck, LayoutDashboard, LogOut, Megaphone, MessageSquare, Siren, Star, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { path: "", key: "dashboard", icon: LayoutDashboard },
   { path: "/reservations", key: "bookings", icon: TicketCheck },
+  { path: "/exploitation", key: "ops", icon: Workflow },
   { path: "/trajets", key: "routes", icon: Route },
   { path: "/geographie", key: "geo", icon: Globe2 },
   { path: "/utilisateurs", key: "users", icon: Users },

@@ -74,14 +74,15 @@ export type TripOffer = {
 
 /** Places déjà réservées pour un départ donné */
 async function bookedSeats(db: Db, routeId: number, direction: number, departAts: number[]) {
-  if (!departAts.length) return new Map<number, number>();
+  if (!departAts.length) return new Map<number, { booked: number; capacity: number }>();
   const rows = await db
-    .select({ departAt: trips.departAt, seats: sql<number>`coalesce(sum(${reservations.seats}), 0)` })
+    .select({ departAt: trips.departAt, capacity: trips.seats, seats: sql<number>`coalesce(sum(${reservations.seats}), 0)` })
     .from(trips)
     .leftJoin(reservations, and(eq(reservations.tripId, trips.id), eq(reservations.status, "confirmed")))
     .where(and(eq(trips.routeId, routeId), eq(trips.direction, direction), inArray(trips.departAt, departAts)))
     .groupBy(trips.departAt);
-  return new Map(rows.map((r) => [r.departAt, Number(r.seats)]));
+  // capacity : places du départ (augmentées quand l'admin ajoute un car supplémentaire)
+  return new Map(rows.map((r) => [r.departAt, { booked: Number(r.seats), capacity: Number(r.capacity) }]));
 }
 
 /** Trouve automatiquement les trajets (dans les deux sens) reliant deux communes à une date */
@@ -106,7 +107,9 @@ export async function searchTrips(input: { fromCommuneId: number; toCommuneId: n
     const booked = await bookedSeats(db, r.id, direction, departAts);
     const rating = ratings.find((x) => x.routeId === r.id);
     for (const departAt of departAts) {
-      const left = r.seats - (booked.get(departAt) ?? 0);
+      const b = booked.get(departAt);
+      const capacity = b?.capacity ?? r.seats;
+      const left = capacity - (b?.booked ?? 0);
       offers.push({
         routeId: r.id,
         code: r.code,
@@ -119,7 +122,7 @@ export async function searchTrips(input: { fromCommuneId: number; toCommuneId: n
         arriveAt: departAt + r.durationMin * MINUTE,
         priceDa: r.priceDa,
         seatsLeft: Math.max(0, left),
-        seatsTotal: r.seats,
+        seatsTotal: capacity,
         rating: rating ? Math.round(Number(rating.avg) * 10) / 10 : null,
         reviews: rating ? Number(rating.n) : 0,
       });

@@ -200,6 +200,9 @@ const DDL = [
   `CREATE INDEX IF NOT EXISTS qr_driver_idx ON qr_validations (driver_id, created_at)`,
   `CREATE TABLE IF NOT EXISTS route_reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, route_id INTEGER NOT NULL, user_id INTEGER NOT NULL, reservation_id INTEGER NOT NULL, rating INTEGER NOT NULL, comment TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS route_reviews_res_idx ON route_reviews (reservation_id)`,
+  `CREATE TABLE IF NOT EXISTS waitlist (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, route_id INTEGER NOT NULL, direction INTEGER NOT NULL, depart_at INTEGER NOT NULL, seats INTEGER NOT NULL, notified_at INTEGER, created_at INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS waitlist_user_trip_idx ON waitlist (user_id, route_id, direction, depart_at)`,
+  `CREATE TABLE IF NOT EXISTS lost_items (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, reservation_id INTEGER NOT NULL, route_id INTEGER NOT NULL, description TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', note TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
 ];
 
 const globalForDb = globalThis as unknown as { winbusDb?: Promise<Db>; winbusClient?: Client };

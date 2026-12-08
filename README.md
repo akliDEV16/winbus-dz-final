@@ -29,6 +29,15 @@
 | **Conformité loi 18-07** | Consentement explicite, téléchargement et suppression des données, politique de confidentialité, hébergement souverain prévu (transfert à l'étranger soumis à l'ANPDP). |
 | **Carte souveraine** | OpenStreetMap (pas de Google Maps), fond de carte configurable (`NEXT_PUBLIC_TILE_URL`) pour un serveur hébergé en Algérie. |
 
+## 🚨 Exploitation et alertes
+
+- **Car supplémentaire** : sur un départ complet, le voyageur s'inscrit en liste d'attente. Dès 6 places demandées (3 la nuit, après 19 h), l'administration reçoit une alerte (application + e-mail) et ajoute un car en un clic ; les voyageurs en attente sont prévenus.
+- **Place libérée** : quand un voyageur annule, ceux qui attendent ce départ sont prévenus aussitôt (application + e-mail).
+- **Arrivée à chaque arrêt** : grâce au GPS du chauffeur, chaque voyageur du car reçoit « Votre car est à … · prochain arrêt … », puis l'arrivée à destination (sans doublon).
+- **Objets perdus** : déclaration depuis le billet → administration et chauffeur de la ligne prévenus ; suivi Retrouvé / Remis / Non retrouvé envoyé au voyageur (application + e-mail).
+- **Panne** : le chauffeur la signale, les voyageurs concernés et l'administration sont prévenus (application, push, e-mail).
+- **Trajets favoris** : un trajet réservé au moins 2 fois devient favori automatiquement, et la recherche se fait en un clic.
+
 ## 🧩 Fonctionnalités
 
 **Public (sans compte)** : accueil animé, recherche de voyages, carte en direct des bus urbains, itinéraire, lignes et prévisions, écran d'arrêt, contact, avis, démo guidée avec voix.
@@ -99,7 +108,7 @@ Contraintes garanties côté serveur :
 
 ## ✅ Tests
 
-Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` : 44 vérifications (inscription voyageur sans validation, chauffeur en attente puis accepté, affectation unique, recherche locale et interwilaya, réservation, QR, scan valide, billet déjà utilisé, QR falsifié, mauvaise ligne, billet annulé, 5 scans simultanés → 1 seul validé, restrictions de rôles, administration).
+Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` (44 vérifications) et `python3 tests/e2e_ops.py` (25 vérifications : liste d'attente, car supplémentaire, place libérée, objets perdus, arrivée aux arrêts, favoris). Les 44 premières couvrent : (inscription voyageur sans validation, chauffeur en attente puis accepté, affectation unique, recherche locale et interwilaya, réservation, QR, scan valide, billet déjà utilisé, QR falsifié, mauvaise ligne, billet annulé, 5 scans simultanés → 1 seul validé, restrictions de rôles, administration).
 
 ## 🔑 Comptes de démonstration
 

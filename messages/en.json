@@ -521,7 +521,26 @@
     "reviewApprovedTitle": "Your review is published",
     "reviewApprovedBody": "Thank you for your feedback!",
     "confirmedTitle": "Report confirmed",
-    "confirmedBody": "A passenger confirmed your report on line {code}. Your trust score increases."
+    "confirmedBody": "A passenger confirmed your report on line {code}. Your trust score increases.",
+    "extraBusTitle": "Extra coach needed",
+    "extraBusNightTitle": "Extra coach needed (night departure)",
+    "extraBusBody": "{trip} at {time}: departure full and {seats} seat(s) requested by {people} waiting passenger(s).",
+    "seatFreedTitle": "A seat is available!",
+    "seatFreedBody": "A seat is available again on {trip} at {time}. Book quickly before it is taken.",
+    "extraBusAddedTitle": "Extra coach added",
+    "extraBusAddedBody": "Good news: an extra coach has been added on {trip} at {time}. You can book now.",
+    "lostTitle": "Lost item reported",
+    "lostBody": "Trip {trip} (booking {code}): {description}",
+    "lostUpdateTitle": "Your lost item",
+    "lostStatus": {
+      "found": "Good news: your item \"{description}\" has been found. It is waiting for you at the station.",
+      "returned": "Your item \"{description}\" has been returned to you. Case closed.",
+      "not_found": "Despite our search, your item \"{description}\" was not found."
+    },
+    "arrivalTitle": "Your coach is at {stop}",
+    "arrivalBody": "Your coach has just arrived at {stop}. Next stop: {next}.",
+    "arrivedFinalTitle": "Arrived at {stop}",
+    "arrivedFinalBody": "Your coach has reached its destination: {stop}. Enjoy your stay and thank you for travelling with WinBus DZ!"
   },
   "admin": {
     "title": "Administration",
@@ -535,7 +554,8 @@
       "reviews": "Reviews",
       "geo": "Geography",
       "routes": "Trips",
-      "bookings": "Bookings"
+      "bookings": "Bookings",
+      "ops": "Operations"
     },
     "logout": "Log out",
     "backToSite": "View the site",
@@ -1126,5 +1146,41 @@
     "print": "Print the ticket",
     "route": "Trip {code}",
     "usedAt": "Validated on {date}"
+  },
+  "ops": {
+    "waitlist": "Notify me if a seat becomes free",
+    "waitlistDone": "Done: you will be notified (app and email) as soon as a seat is freed or an extra coach is added.",
+    "favorites": "Your favourite trips",
+    "favoritesHint": "Saved automatically from your bookings",
+    "times": "{count} trips",
+    "lostTitle": "Lost something on the coach?",
+    "lostText": "Describe the item: the administration and the line's driver are notified immediately.",
+    "lostPlaceholder": "E.g. black backpack, row 4, window side",
+    "lostSend": "Report lost item",
+    "lostSent": "Report sent. You will be notified by app and email.",
+    "lostMine": "My reports",
+    "status": {
+      "open": "Searching",
+      "found": "Found",
+      "returned": "Returned",
+      "not_found": "Not found"
+    }
+  },
+  "adminOps": {
+    "title": "Operations",
+    "subtitle": "Extra coaches and lost items",
+    "demand": "Extra coach requests",
+    "demandEmpty": "No full departure with waiting passengers.",
+    "waiting": "{seats} seat(s) · {people} passenger(s)",
+    "night": "Night",
+    "urgent": "Urgent",
+    "addBus": "Add a coach (+{seats} seats)",
+    "added": "Coach added: {count} passenger(s) notified.",
+    "lost": "Lost items",
+    "lostEmpty": "No lost item reported.",
+    "note": "Message to the passenger (optional)",
+    "markFound": "Found",
+    "markReturned": "Returned",
+    "markNotFound": "Not found"
   }
 }

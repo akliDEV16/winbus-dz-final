@@ -521,7 +521,26 @@
     "reviewApprovedTitle": "تم نشر رأيك",
     "reviewApprovedBody": "شكرًا على ملاحظاتك!",
     "confirmedTitle": "تم تأكيد البلاغ",
-    "confirmedBody": "أكد راكب بلاغك على الخط {code}. يرتفع مؤشر ثقتك."
+    "confirmedBody": "أكد راكب بلاغك على الخط {code}. يرتفع مؤشر ثقتك.",
+    "extraBusTitle": "حافلة إضافية مطلوبة",
+    "extraBusNightTitle": "حافلة إضافية مطلوبة (رحلة ليلية)",
+    "extraBusBody": "{trip} على الساعة {time}: الرحلة ممتلئة و{seats} مقعد(ا) مطلوب(ا) من {people} راكب(ا) في الانتظار.",
+    "seatFreedTitle": "تحرر مقعد!",
+    "seatFreedBody": "أصبح مقعد متاحًا من جديد في رحلة {trip} على الساعة {time}. احجز بسرعة.",
+    "extraBusAddedTitle": "تمت إضافة حافلة",
+    "extraBusAddedBody": "خبر سار: أضيفت حافلة إضافية لرحلة {trip} على الساعة {time}. يمكنك الحجز الآن.",
+    "lostTitle": "تصريح بغرض مفقود",
+    "lostBody": "رحلة {trip} (الحجز {code}): {description}",
+    "lostUpdateTitle": "غرضك المفقود",
+    "lostStatus": {
+      "found": "خبر سار: تم العثور على غرضك «{description}». إنه في انتظارك في المحطة.",
+      "returned": "تم تسليم غرضك «{description}». أُغلق الملف.",
+      "not_found": "رغم البحث، لم يتم العثور على غرضك «{description}»."
+    },
+    "arrivalTitle": "حافلتك في {stop}",
+    "arrivalBody": "وصلت حافلتك للتو إلى {stop}. المحطة التالية: {next}.",
+    "arrivedFinalTitle": "الوصول إلى {stop}",
+    "arrivedFinalBody": "وصلت حافلتك إلى وجهتها: {stop}. شكرًا لسفرك مع WinBus DZ!"
   },
   "admin": {
     "title": "الإدارة",
@@ -535,7 +554,8 @@
       "reviews": "الآراء",
       "geo": "الجغرافيا",
       "routes": "الرحلات",
-      "bookings": "الحجوزات"
+      "bookings": "الحجوزات",
+      "ops": "الاستغلال"
     },
     "logout": "تسجيل الخروج",
     "backToSite": "عرض الموقع",
@@ -1126,5 +1146,41 @@
     "print": "طباعة التذكرة",
     "route": "الرحلة {code}",
     "usedAt": "صودق عليها في {date}"
+  },
+  "ops": {
+    "waitlist": "أعلمني إذا تحرر مقعد",
+    "waitlistDone": "تم: ستصلك رسالة (التطبيق والبريد) فور تحرر مقعد أو إضافة حافلة.",
+    "favorites": "رحلاتك المفضلة",
+    "favoritesHint": "تُحفظ تلقائيًا من حجوزاتك",
+    "times": "{count} رحلات",
+    "lostTitle": "نسيت شيئًا في الحافلة؟",
+    "lostText": "صف الغرض: يتم إعلام الإدارة وسائق الخط فورًا.",
+    "lostPlaceholder": "مثال: حقيبة ظهر سوداء، الصف 4، جهة النافذة",
+    "lostSend": "التصريح بالغرض المفقود",
+    "lostSent": "تم الإرسال. ستصلك رسالة عبر التطبيق والبريد.",
+    "lostMine": "تصريحاتي",
+    "status": {
+      "open": "قيد البحث",
+      "found": "تم العثور عليه",
+      "returned": "تم التسليم",
+      "not_found": "لم يُعثر عليه"
+    }
+  },
+  "adminOps": {
+    "title": "الاستغلال",
+    "subtitle": "الحافلات الإضافية والأغراض المفقودة",
+    "demand": "طلبات حافلة إضافية",
+    "demandEmpty": "لا توجد رحلة ممتلئة بركاب في الانتظار.",
+    "waiting": "{seats} مقعد · {people} راكب",
+    "night": "ليلًا",
+    "urgent": "عاجل",
+    "addBus": "إضافة حافلة (+{seats} مقعدًا)",
+    "added": "أضيفت الحافلة: تم إعلام {count} راكب.",
+    "lost": "الأغراض المفقودة",
+    "lostEmpty": "لا توجد أغراض مفقودة.",
+    "note": "رسالة للراكب (اختياري)",
+    "markFound": "تم العثور عليه",
+    "markReturned": "تم التسليم",
+    "markNotFound": "لم يُعثر عليه"
   }
 }

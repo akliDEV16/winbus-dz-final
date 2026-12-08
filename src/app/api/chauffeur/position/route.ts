@@ -5,6 +5,7 @@ import { fail, ok, readJson } from "@/lib/api";
 import { requireDriver } from "@/lib/driver";
 import { invalidateSnapshot } from "@/lib/data";
 import { activeAssignment } from "@/lib/booking";
+import { notifyStopArrivals } from "@/lib/operations";
 import { rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
@@ -42,5 +43,7 @@ export async function POST(request: Request) {
   };
   await db.insert(liveBuses).values({ driverId: auth.user.id, ...values }).onConflictDoUpdate({ target: liveBuses.driverId, set: values });
   invalidateSnapshot();
+  // Chaque voyageur du car est prévenu à l'arrivée à chaque arrêt
+  await notifyStopArrivals(assignment.route.id, body.lat, body.lng);
   return ok({ done: true, lineId });
 }

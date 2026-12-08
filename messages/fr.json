@@ -521,7 +521,26 @@
     "reviewApprovedTitle": "Votre avis est publié",
     "reviewApprovedBody": "Merci pour votre retour !",
     "confirmedTitle": "Signalement confirmé",
-    "confirmedBody": "Un voyageur a confirmé votre signalement sur la ligne {code}. Votre score de confiance augmente."
+    "confirmedBody": "Un voyageur a confirmé votre signalement sur la ligne {code}. Votre score de confiance augmente.",
+    "extraBusTitle": "Car supplémentaire nécessaire",
+    "extraBusNightTitle": "Car supplémentaire nécessaire (départ de nuit)",
+    "extraBusBody": "{trip} à {time} : départ complet et {seats} place(s) demandée(s) par {people} voyageur(s) en attente.",
+    "seatFreedTitle": "Une place s'est libérée !",
+    "seatFreedBody": "Une place est de nouveau disponible sur {trip} à {time}. Réservez vite avant qu'elle soit prise.",
+    "extraBusAddedTitle": "Car supplémentaire ajouté",
+    "extraBusAddedBody": "Bonne nouvelle : un car supplémentaire a été ajouté sur {trip} à {time}. Vous pouvez réserver maintenant.",
+    "lostTitle": "Objet perdu déclaré",
+    "lostBody": "Trajet {trip} (réservation {code}) : {description}",
+    "lostUpdateTitle": "Votre objet perdu",
+    "lostStatus": {
+      "found": "Bonne nouvelle : votre objet « {description} » a été retrouvé. Il vous attend à la gare.",
+      "returned": "Votre objet « {description} » vous a été remis. Dossier clôturé.",
+      "not_found": "Malgré nos recherches, votre objet « {description} » n'a pas été retrouvé."
+    },
+    "arrivalTitle": "Votre car est à {stop}",
+    "arrivalBody": "Votre car vient d'arriver à {stop}. Prochain arrêt : {next}.",
+    "arrivedFinalTitle": "Arrivée à {stop}",
+    "arrivedFinalBody": "Votre car est arrivé à destination : {stop}. Bon séjour et merci d'avoir voyagé avec WinBus DZ !"
   },
   "admin": {
     "title": "Administration",
@@ -535,7 +554,8 @@
       "reviews": "Avis",
       "geo": "Géographie",
       "routes": "Trajets",
-      "bookings": "Réservations"
+      "bookings": "Réservations",
+      "ops": "Exploitation"
     },
     "logout": "Déconnexion",
     "backToSite": "Voir le site",
@@ -1126,5 +1146,41 @@
     "print": "Imprimer le billet",
     "route": "Trajet {code}",
     "usedAt": "Validé le {date}"
+  },
+  "ops": {
+    "waitlist": "Me prévenir si une place se libère",
+    "waitlistDone": "C'est noté : vous serez prévenu (application et e-mail) dès qu'une place se libère ou qu'un car supplémentaire est ajouté.",
+    "favorites": "Vos trajets favoris",
+    "favoritesHint": "Enregistrés automatiquement à partir de vos réservations",
+    "times": "{count} voyages",
+    "lostTitle": "Objet perdu dans le car ?",
+    "lostText": "Décrivez l'objet : l'administration et le chauffeur de la ligne sont prévenus immédiatement.",
+    "lostPlaceholder": "Ex. : sac à dos noir, rangée 4, côté fenêtre",
+    "lostSend": "Déclarer l'objet perdu",
+    "lostSent": "Déclaration envoyée. Vous serez prévenu par notification et e-mail.",
+    "lostMine": "Mes déclarations",
+    "status": {
+      "open": "En recherche",
+      "found": "Retrouvé",
+      "returned": "Remis",
+      "not_found": "Non retrouvé"
+    }
+  },
+  "adminOps": {
+    "title": "Exploitation",
+    "subtitle": "Cars supplémentaires et objets perdus",
+    "demand": "Demandes de car supplémentaire",
+    "demandEmpty": "Aucun départ complet avec des voyageurs en attente.",
+    "waiting": "{seats} place(s) · {people} voyageur(s)",
+    "night": "Nuit",
+    "urgent": "Urgent",
+    "addBus": "Ajouter un car (+{seats} places)",
+    "added": "Car ajouté : {count} voyageur(s) prévenu(s).",
+    "lost": "Objets perdus",
+    "lostEmpty": "Aucun objet perdu déclaré.",
+    "note": "Message au voyageur (facultatif)",
+    "markFound": "Retrouvé",
+    "markReturned": "Remis",
+    "markNotFound": "Non retrouvé"
   }
 }

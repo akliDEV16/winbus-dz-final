@@ -338,3 +338,32 @@ export const routeReviews = sqliteTable(
 );
 
 export type RouteRow = typeof routes.$inferSelect;
+
+/** Liste d'attente sur un départ complet (sert aussi à détecter le besoin d'un car supplémentaire) */
+export const waitlist = sqliteTable(
+  "waitlist",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id").notNull(),
+    routeId: integer("route_id").notNull(),
+    direction: integer("direction").notNull(),
+    departAt: integer("depart_at").notNull(),
+    seats: integer("seats").notNull(),
+    notifiedAt: integer("notified_at"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("waitlist_user_trip_idx").on(t.userId, t.routeId, t.direction, t.departAt)],
+);
+
+/** Objets perdus déclarés par les voyageurs sur un de leurs trajets */
+export const lostItems = sqliteTable("lost_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id").notNull(),
+  reservationId: integer("reservation_id").notNull(),
+  routeId: integer("route_id").notNull(),
+  description: text("description").notNull(),
+  status: text("status", { enum: ["open", "found", "returned", "not_found"] }).notNull().default("open"),
+  note: text("note"),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+});
